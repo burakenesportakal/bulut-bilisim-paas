@@ -67,11 +67,20 @@ journalctl -u sure -f      # günlükler
 ```
 Güvenlik grubunda / güvenlik duvarında 8000 (veya Nginx ile 80/443) portunu açın; SSH (22) yalnızca kendi IP'nize açık kalsın.
 
-## PaaS (Kişi 3): ör. Render Web Service
-- Depo: bu depo, dal `main` (veya `v1.0` etiketi)
+## PaaS (Kişi 3): Render
+Depoda hazır `render.yaml` (Blueprint) var:
+1. render.com'da GitHub ile giriş yap, `mselim13/bulut-bilisim` deposuna erişim ver.
+2. **New > Blueprint** seç, bu depoyu seç, **Apply** de. Servis adı: `calisma-suresi-paas`.
+3. Dağıtım bitince adres `https://calisma-suresi-paas.onrender.com` benzeri olur (ad doluysa Render sonek ekler).
+
+Blueprint'in yaptığı ayarlar (elle **New > Web Service** ile kurarsan aynılarını gir):
+- Runtime: Python 3 (sürüm `.python-version` dosyasından), plan: Free, bölge: Frankfurt, dal: `main`
 - Build command: `pip install -r requirements.txt`
 - Start command: `gunicorn app:app --bind 0.0.0.0:$PORT`
+- Health check path: `/health`
 - Environment: `APP_ENV=PaaS`
+
+Not: Free planda servis 15 dk boşta kalınca uyur; ilk istek ~1 dk sürebilir. Demodan önce adresi bir kez açın.
 
 Azure App Service'te başlangıç komutu: `gunicorn --bind=0.0.0.0 --timeout 600 app:app`
 
