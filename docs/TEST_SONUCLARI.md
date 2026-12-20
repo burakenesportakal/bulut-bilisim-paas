@@ -1,48 +1,59 @@
-# Test sonuçları (Kişi 1 · Görev 3)
+# Test sonuçları (Kişi 1 · Selim) · v2.0.0
 
-## 1. Birim testleri (Python unittest)
-Komut: `python -m unittest -v`
+## 1. Birim ve API testleri
+Komut: `python -m unittest -v` (Python 3.14.5; aynı testler Python 3.11.15 ile de 18/18 geçti)
 
 ```
-test_api_cases (tests.test_app.ApiTests.test_api_cases) ... ok
-test_api_missing (tests.test_app.ApiTests.test_api_missing) ... ok
-test_api_negative (tests.test_app.ApiTests.test_api_negative) ... ok
-test_api_text (tests.test_app.ApiTests.test_api_text) ... ok
-test_health (tests.test_app.ApiTests.test_health) ... ok
-test_home_error (tests.test_app.ApiTests.test_home_error) ... ok
-test_home_form (tests.test_app.ApiTests.test_home_form) ... ok
-test_home_result (tests.test_app.ApiTests.test_home_result) ... ok
-test_parse_rejects_negative (tests.test_app.ConvertTests.test_parse_rejects_negative) ... ok
-test_parse_rejects_text (tests.test_app.ConvertTests.test_parse_rejects_text) ... ok
-test_values (tests.test_app.ConvertTests.test_values) ... ok
+test_basarili (tests.test_app.ArizaTests.test_basarili) ... ok
+test_bos_govde_rastgele_arac (tests.test_app.ArizaTests.test_bos_govde_rastgele_arac) ... ok
+test_bozuk_govde_400 (tests.test_app.ArizaTests.test_bozuk_govde_400) ... ok
+test_es_zamanli_ariza_tek_kayit (tests.test_app.ArizaTests.test_es_zamanli_ariza_tek_kayit) ... ok
+test_gecersiz_arac_400 (tests.test_app.ArizaTests.test_gecersiz_arac_400) ... ok
+test_zaten_arizali_409_sonra_yeniden_olur (tests.test_app.ArizaTests.test_zaten_arizali_409_sonra_yeniden_olur) ... ok
+test_60_saniye_sonra_normale_doner (tests.test_app.CekirdekTests.test_60_saniye_sonra_normale_doner) ... ok
+test_esik_en_gec_10_saniyede_asilir (tests.test_app.CekirdekTests.test_esik_en_gec_10_saniyede_asilir) ... ok
+test_konum_harita_icinde (tests.test_app.CekirdekTests.test_konum_harita_icinde) ... ok
+test_normal_sicaklik_60_70 (tests.test_app.CekirdekTests.test_normal_sicaklik_60_70) ... ok
+test_alarmlar_yeniden_eskiye (tests.test_app.DurumTests.test_alarmlar_yeniden_eskiye) ... ok
+test_ariza_tek_alarm_uretir (tests.test_app.DurumTests.test_ariza_tek_alarm_uretir) ... ok
+test_es_zamanli_istekler_tek_alarm_yazar (tests.test_app.DurumTests.test_es_zamanli_istekler_tek_alarm_yazar) ... ok
+test_liste_sinirli_sayi_toplam (tests.test_app.DurumTests.test_liste_sinirli_sayi_toplam) ... ok
+test_motor_normale_doner_alarm_kalir (tests.test_app.DurumTests.test_motor_normale_doner_alarm_kalir) ... ok
+test_on_arac_ve_alanlar (tests.test_app.DurumTests.test_on_arac_ve_alanlar) ... ok
+test_ana_sayfa (tests.test_app.SayfaTests.test_ana_sayfa) ... ok
+test_health (tests.test_app.SayfaTests.test_health) ... ok
 
 ----------------------------------------------------------------------
-Ran 11 tests in 0.020s
+Ran 18 tests in 0.736s
 
 OK
 ```
 
-## 2. Yerel sunucuda canlı test (Gunicorn)
-Komut: `gunicorn app:app --bind 127.0.0.1:8000` ardından `python scripts/smoke_test.py http://127.0.0.1:8000`
+## 2. Yerel canlı test
+Aynı veritabanını kullanan iki ayrı sunucu süreci (VM'deki iki Gunicorn işçisinin benzeri; Windows'ta Gunicorn çalışmadığı için Waitress ile) açıldı ve `scripts/smoke_test.py` ikisine birden uygulandı. İkisi de 7/7; ilkinin çıktısı:
 
-### http://127.0.0.1:8000  (9/9 başarılı, 2026-12-20 14:24)
+### http://127.0.0.1:8121  (7/7 başarılı, 2026-12-20 19:41)
 
-| İstek | Beklenen | Gelen | Süre | Sonuç | Yanıt |
-|---|---|---|---|---|---|
-| `/health` | 200 | 200 | 13 ms | ✅ | `{"environment":"yerel","status":"ok","time":"2026-1` |
-| `/api/convert?minutes=0` | 200 | 200 | 1 ms | ✅ | `{"hours":0,"input":0,"minutes":0,"text":"0 saat 0 dakika"}` |
-| `/api/convert?minutes=59` | 200 | 200 | 1 ms | ✅ | `{"hours":0,"input":59,"minutes":59,"text":"0 saat 59 dakika"}` |
-| `/api/convert?minutes=60` | 200 | 200 | 1 ms | ✅ | `{"hours":1,"input":60,"minutes":0,"text":"1 saat 0 dakika"}` |
-| `/api/convert?minutes=90` | 200 | 200 | 1 ms | ✅ | `{"hours":1,"input":90,"minutes":30,"text":"1 saat 30 dakika"}` |
-| `/api/convert?minutes=1440` | 200 | 200 | 1 ms | ✅ | `{"hours":24,"input":1440,"minutes":0,"text":"24 saat 0 dakika"}` |
-| `/api/convert?minutes=-10` | 400 | 400 | 1 ms | ✅ | `{"error":"Dakika negatif olamaz."}` |
-| `/api/convert?minutes=abc` | 400 | 400 | 1 ms | ✅ | `{"error":"'abc' geçerli bir tam sayı değil. Örnek: 90"}` |
-| `/?minutes=90` | 200 | 200 | 5 ms | ✅ | `HTML: 1 saat 30 dakika` |
+| Kontrol | Beklenen | Gelen | Süre | Sonuç |
+|---|---|---|---|---|
+| `GET /health` | 200, ok, 2.0.0 | 200, yerel, 2.0.0, Python 3.14.5 | 139 ms | ✅ |
+| `GET /` | 200, sayfa açılır | 200, 7492 karakter | 5 ms | ✅ |
+| `GET /api/durum` | 200, 10 araç, 0-100 | 200, 10 araç, koordinatlar 0-100 | 3 ms | ✅ |
+| `POST /api/ariza (araç 99)` | 400 | 400 | 1 ms | ✅ |
+| `POST /api/ariza (rastgele)` | 201 | 201, İHA 2 | 8 ms | ✅ |
+| `POST /api/ariza (aynı araç)` | 409 | 409 | 3 ms | ✅ |
+| `Arıza sonrası alarm` | 12 sn içinde tek alarm | 1 alarm, 10.0 sn, 91.4 °C | 10023 ms | ✅ |
 
-## 3. Yerel ekran görüntüleri
-- `ekran/yerel_90dk.png`: 90 dakika → 1 saat 30 dakika
-- `ekran/yerel_negatif_hata.png`: negatif girişte hata mesajı
-- `ekran/yerel_health.png`: /health yanıtı
+Ek denemeler:
+- **Tek alarm:** İki süreç aynı anda 14 saniye boyunca toplam 24 binden fazla kez `/api/durum` ile yoklandı; bir arıza için tek alarm yazıldı.
+- **Yerel kalıcılık:** Süreçler kapatılıp açıldı, alarm sayısı 1 olarak kaldı.
+- **Kesinti:** Sunucu kapalıyken sayfa "Sunucuya ulaşılamıyor, yeniden deneniyor" uyarısı verdi, sunucu açılınca kendiliğinden toparlandı.
 
-## 4. IaaS ve PaaS çapraz testi
-Adresler gelince: `python scripts/smoke_test.py <IaaS-URL> <PaaS-URL> >> docs/TEST_SONUCLARI.md`
+Ekran görüntüsü: `ekran/yerel_filo.png`
+
+## 3. IaaS ve PaaS canlı testi
+Henüz yapılmadı. v2.0.0 iki ortama da kurulunca çalıştırın ve çıktıyı buraya yapıştırın:
+```bash
+python scripts/smoke_test.py http://34.116.186.148 https://RENDER-ADRESI
+```
+Önceki uygulamanın (v1.0) canlı sonuçları `docs/IAAS.md` ve `docs/PAAS.md` içindedir.
