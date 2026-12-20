@@ -40,13 +40,13 @@ python scripts/smoke_test.py https://calisma-suresi-paas.onrender.com
 
 | İstek | Beklenen | Sonuç |
 |---|---|---|
-| `/health` | 200, `status: ok`, `environment: PaaS` | [ ] |
-| `/api/convert?minutes=90` | 200, hours 1, minutes 30 | [ ] |
-| `/api/convert?minutes=0 / 59 / 60 / 1440` | 0:0, 0:59, 1:0, 24:0 | [ ] |
-| `/api/convert?minutes=-10` | 400, hata mesajı | [ ] |
-| `/api/convert?minutes=abc` | 400, hata mesajı | [ ] |
-| Telefon / başka tarayıcıdan ana sayfa | Form açılır, 90 → 1 saat 30 dakika | [ ] |
-| Smoke test toplamı | 9/9 | [ ] |
+| `/health` | 200, `status: ok`, `environment: PaaS` | ✅ |
+| `/api/convert?minutes=90` | 200, hours 1, minutes 30 | ✅ |
+| `/api/convert?minutes=0 / 59 / 60 / 1440` | 0:0, 0:59, 1:0, 24:0 | ✅ |
+| `/api/convert?minutes=-10` | 400, hata mesajı | ✅ |
+| `/api/convert?minutes=abc` | 400, hata mesajı | ✅ |
+| Telefon / başka tarayıcıdan ana sayfa | Form açılır, 90 → 1 saat 30 dakika | [ ] (elle denenecek) |
+| Smoke test toplamı | 9/9 | ✅ 9/9 (2026-12-20 18:48) |
 
 ### Alınacak ekran görüntüleri (`docs/ekran/` altına koyun; gizli bilgi olmasın)
 - [ ] `paas_ortam.png`: servis ayarları (plan, runtime, bölge, build/start komutu)
@@ -54,6 +54,8 @@ python scripts/smoke_test.py https://calisma-suresi-paas.onrender.com
 - [ ] `paas_90dk.png`: PaaS adresinde 90 dk sonucu
 - [ ] `paas_health.png`: `/health` yanıtı (`environment: PaaS`)
 - [ ] `paas_hata.png`: negatif girişte hata
+
+**Canlı adres:** https://calisma-suresi-paas.onrender.com · Render'daki Python: 3.12.16 · `/health` → `environment: PaaS` · yanıt süreleri ~85 ms (sıcak) .
 
 ## 5. IaaS ile fark (Görev 5)
 Sunumda "elle kurduğumuz X, PaaS'ta nasıl sağlandı" cümlesi için:
