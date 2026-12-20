@@ -1,74 +1,128 @@
-"""Kişi 1 - Görev 5: Aynı örnek girişleri bir veya daha fazla adreste test eder.
+"""Çalışan bir veya daha fazla adresi uçtan uca test eder (gerçek bir arıza enjekte eder).
 
 Kullanım:
-    python scripts/smoke_test.py http://127.0.0.1:8000 https://iaas-adresi https://paas-adresi
-Yalnızca Python standart kütüphanesini kullanır; ek kurulum gerekmez.
-Çıktıyı Markdown tablosu olarak verir (docs/ altına kopyalanabilir).
+    python scripts/smoke_test.py http://34.116.186.148 https://RENDER-ADRESI
+Yalnızca Python standart kütüphanesini kullanır. Adresler aynı anda test edilir (~15 sn);
+uyuyan Render servisinin uyanması bunun üstüne bir dakika kadar ekleyebilir.
+Çıktı Markdown tablosudur (docs/TEST_SONUCLARI.md altına kopyalanabilir).
 """
 import json
 import sys
 import time
 import urllib.error
 import urllib.request
+from concurrent.futures import ThreadPoolExecutor
 
-CASES = [
-    # (yol, beklenen HTTP kodu, beklenen JSON alanları)
-    ("/health", 200, {"status": "ok"}),
-    ("/api/convert?minutes=0", 200, {"hours": 0, "minutes": 0}),
-    ("/api/convert?minutes=59", 200, {"hours": 0, "minutes": 59}),
-    ("/api/convert?minutes=60", 200, {"hours": 1, "minutes": 0}),
-    ("/api/convert?minutes=90", 200, {"hours": 1, "minutes": 30}),
-    ("/api/convert?minutes=1440", 200, {"hours": 24, "minutes": 0}),
-    ("/api/convert?minutes=-10", 400, {}),
-    ("/api/convert?minutes=abc", 400, {}),
-    ("/?minutes=90", 200, None),  # HTML: "1 saat 30 dakika" içermeli
-]
+SURUM = "2.0.0"
+ALARM_SINIRI = 12  # sn; plan 7-10 sn öngörüyor
 
 
-def fetch(url):
-    start = time.perf_counter()
+def iste(url, govde=None, timeout=20):
+    """(HTTP kodu, gövde, ms) döner. govde verilirse POST gönderir."""
+    veri = None if govde is None else json.dumps(govde).encode()
+    istek = urllib.request.Request(url, data=veri, headers={"Content-Type": "application/json"})
+    basla = time.perf_counter()
     try:
-        with urllib.request.urlopen(url, timeout=20) as r:
-            code, body = r.status, r.read().decode()
+        with urllib.request.urlopen(istek, timeout=timeout) as r:
+            kod, metin = r.status, r.read().decode()
     except urllib.error.HTTPError as e:
-        code, body = e.code, e.read().decode()
-    return code, body, (time.perf_counter() - start) * 1000
+        kod, metin = e.code, e.read().decode()
+    return kod, metin, (time.perf_counter() - basla) * 1000
 
 
-def check(base):
-    rows, ok_count = [], 0
-    for path, exp_code, exp_fields in CASES:
+def test_et(adres):
+    """Bir adresteki bütün kontrolleri sırayla yapar: [(ad, beklenen, gelen, ms, başarılı)]."""
+    kok = adres.rstrip("/")
+    sonuc = []
+    arac = {}  # enjekte edilen araç ve arıza zamanı
+
+    def kontrol(ad, beklenen, islev):
         try:
-            code, body, ms = fetch(base.rstrip("/") + path)
-            ok = code == exp_code
-            if ok and exp_fields:
-                data = json.loads(body)
-                ok = all(data.get(k) == v for k, v in exp_fields.items())
-            if ok and exp_fields is None:
-                ok = "1 saat 30 dakika" in body
-            if ok and exp_code == 400:
-                ok = "error" in body or "hata" in body
-            shown = body.strip().replace("\n", " ")[:70] if exp_fields is not None else "HTML: 1 saat 30 dakika"
-        except Exception as exc:  # bağlantı hatası vb.
-            code, ms, ok, shown = "-", 0, False, f"HATA: {exc}"
-        ok_count += ok
-        rows.append(f"| `{path}` | {exp_code} | {code} | {ms:.0f} ms | {'✅' if ok else '❌'} | `{shown}` |")
-    return rows, ok_count
+            tamam, gelen, ms = islev()
+        except Exception as exc:  # bağlantı hatası, beklenmeyen yanıt vb.
+            tamam, gelen, ms = False, f"HATA: {type(exc).__name__}: {exc}", 0
+        sonuc.append((ad, beklenen, gelen, ms, tamam))
+
+    def health():
+        kod, metin, ms = iste(kok + "/health", timeout=90)  # uyuyan servis uyanabilsin
+        v = json.loads(metin)
+        return (kod == 200 and v["status"] == "ok" and v["version"] == SURUM,
+                f"{kod}, {v['environment']}, {v['version']}, Python {v.get('python')}", ms)
+
+    def sayfa():
+        kod, metin, ms = iste(kok + "/")
+        return kod == 200 and "Arıza enjekte et" in metin, f"{kod}, {len(metin)} karakter", ms
+
+    def durum():
+        kod, metin, ms = iste(kok + "/api/durum")
+        araclar = json.loads(metin)["araclar"]
+        icinde = all(0 <= a["x"] <= 100 and 0 <= a["y"] <= 100 for a in araclar)
+        return (kod == 200 and len(araclar) == 10 and icinde,
+                f"{kod}, {len(araclar)} araç, koordinatlar {'0-100' if icinde else 'DIŞARIDA'}", ms)
+
+    def gecersiz():
+        kod, _, ms = iste(kok + "/api/ariza", {"arac_id": 99})
+        return kod == 400, str(kod), ms
+
+    def ariza():
+        kod, metin, ms = iste(kok + "/api/ariza", {})
+        if kod == 201:
+            arac.update(json.loads(metin))
+        return kod == 201, f"{kod}, İHA {arac.get('arac_id', '-')}", ms
+
+    def ikinci():
+        kod, _, ms = iste(kok + "/api/ariza", {"arac_id": arac["arac_id"]})
+        return kod == 409, str(kod), ms
+
+    def alarm():
+        basla = time.monotonic()
+        ilk = None
+        # Alarm düştükten sonra 3 sn daha sorulur: ikinci kez yazılmadığı da görülsün.
+        while True:
+            gecen = time.monotonic() - (ilk or basla)
+            if gecen > (3 if ilk else ALARM_SINIRI + 1):
+                break
+            v = json.loads(iste(kok + "/api/durum")[1])
+            bulunan = [a for a in v["alarmlar"]
+                       if a["arac_id"] == arac["arac_id"] and a["zaman"] >= arac["ariza_zamani"]]
+            if bulunan and ilk is None:
+                ilk = time.monotonic()
+            time.sleep(1)
+        if ilk is None:
+            return False, f"{ALARM_SINIRI} sn içinde alarm yok", 0
+        # Süre sunucu saatiyle ölçülür; iki saat arasındaki fark sonucu etkilemez.
+        sure = bulunan[0]["zaman"] - arac["ariza_zamani"]
+        return (len(bulunan) == 1 and sure <= ALARM_SINIRI,
+                f"{len(bulunan)} alarm, {sure:.1f} sn, {bulunan[0]['sicaklik']} °C", sure * 1000)
+
+    kontrol("GET /health", f"200, ok, {SURUM}", health)
+    kontrol("GET /", "200, sayfa açılır", sayfa)
+    kontrol("GET /api/durum", "200, 10 araç, 0-100", durum)
+    kontrol("POST /api/ariza (araç 99)", "400", gecersiz)
+    kontrol("POST /api/ariza (rastgele)", "201", ariza)
+    kontrol("POST /api/ariza (aynı araç)", "409", ikinci)
+    kontrol("Arıza sonrası alarm", f"{ALARM_SINIRI} sn içinde tek alarm", alarm)
+    return sonuc
 
 
-def main(urls):
-    if not urls:
+def main(adresler):
+    if not adresler:
         print(__doc__)
         return 2
-    failed = False
-    for base in urls:
-        rows, ok = check(base)
-        print(f"\n### {base}  ({ok}/{len(CASES)} başarılı, {time.strftime('%Y-%m-%d %H:%M')})\n")
-        print("| İstek | Beklenen | Gelen | Süre | Sonuç | Yanıt |")
-        print("|---|---|---|---|---|---|")
-        print("\n".join(rows))
-        failed |= ok != len(CASES)
-    return 1 if failed else 0
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")  # Windows konsolu
+    with ThreadPoolExecutor(len(adresler)) as havuz:
+        sonuclar = list(havuz.map(test_et, adresler))
+    hepsi = True
+    for adres, sonuc in zip(adresler, sonuclar):
+        gecen = sum(s[4] for s in sonuc)
+        hepsi &= gecen == len(sonuc)
+        print(f"\n### {adres}  ({gecen}/{len(sonuc)} başarılı, {time.strftime('%Y-%m-%d %H:%M')})\n")
+        print("| Kontrol | Beklenen | Gelen | Süre | Sonuç |")
+        print("|---|---|---|---|---|")
+        for ad, beklenen, gelen, ms, tamam in sonuc:
+            print(f"| `{ad}` | {beklenen} | {gelen} | {ms:.0f} ms | {'✅' if tamam else '❌'} |")
+    return 0 if hepsi else 1
 
 
 if __name__ == "__main__":

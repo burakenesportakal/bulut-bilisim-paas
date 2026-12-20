@@ -3,51 +3,161 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Çalışma Süresi Hesaplayıcı</title>
+  <title>Filo İzleme · {{ ortam }}</title>
   <style>
-    :root { --ana: #136b67; --koyu: #1b2a3a; --hata: #b42318; }
+    :root { --ana: #136b67; --koyu: #1b2a3a; --gri: #5a6b7a; --ariza: #c62f21; --cizgi: #d5dfe1; }
     * { box-sizing: border-box; }
     body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
-           background: #eef3f3; color: var(--koyu); min-height: 100vh;
-           display: flex; align-items: center; justify-content: center; padding: 16px; }
-    main { background: #fff; width: 100%; max-width: 440px; border-radius: 14px;
-           box-shadow: 0 8px 30px rgba(0,0,0,.08); padding: 28px; }
-    h1 { font-size: 1.4rem; margin: 0 0 4px; }
-    p.alt { margin: 0 0 20px; color: #5a6b7a; font-size: .9rem; }
-    form { display: flex; gap: 8px; }
-    input { flex: 1; font-size: 1rem; padding: 10px 12px; border: 1px solid #c8d3d8; border-radius: 8px; }
-    button { background: var(--ana); color: #fff; border: 0; border-radius: 8px; padding: 10px 18px;
-             font-size: 1rem; cursor: pointer; }
-    .sonuc, .hata { margin-top: 18px; padding: 14px; border-radius: 8px; }
-    .sonuc { background: #e6f2f1; }
-    .sonuc strong { font-size: 1.5rem; display: block; }
-    .hata { background: #fdecea; color: var(--hata); }
-    footer { margin-top: 22px; font-size: .78rem; color: #7a8a97; display: flex; justify-content: space-between; }
+           background: #eef3f3; color: var(--koyu); }
+    header { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+             background: var(--koyu); color: #fff; padding: 12px 20px; }
+    h1 { font-size: 1.3rem; margin: 0; }
+    .ortam { background: #fff; color: var(--koyu); font-weight: 700; border-radius: 6px; padding: 3px 12px; }
+    button { margin-left: auto; background: #e07a3f; color: #1b1208; border: 0; border-radius: 8px;
+             padding: 10px 18px; font: inherit; font-weight: 600; cursor: pointer; }
+    button:hover { background: #ee8c52; }
+    button:disabled { opacity: .6; cursor: default; }
+    button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+    #mesaj { min-height: 2.1em; padding: 8px 20px 0; font-size: .95rem; color: var(--gri); }
+    #mesaj.hata { color: var(--ariza); font-weight: 600; }
+    main { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(250px, 1fr); gap: 16px;
+           padding: 4px 20px 12px; max-width: 1300px; margin: 0 auto; align-items: start; }
+    section { background: #fff; border: 1px solid var(--cizgi); border-radius: 12px; overflow: hidden; }
+    svg { display: block; width: 100%; max-height: calc(100vh - 160px); background: #e6f0ea; }
+    .arac { transition: transform 1s linear; }
+    .arac .govde { fill: #1d8a4e; stroke: #fff; stroke-width: .5; }
+    .arac text { font-size: 2.5px; text-anchor: middle; }
+    .arac .no { fill: #fff; font-weight: 700; dominant-baseline: central; }
+    .arac .derece { fill: var(--koyu); paint-order: stroke; stroke: #e6f0ea; stroke-width: .7; }
+    .arac:not(.arizali) .derece { transform: translateY(-1.3px); }
+    .arac .halka { display: none; fill: none; stroke: var(--ariza); stroke-width: .6; }
+    .arac.arizali .govde { fill: var(--ariza); }
+    .arac.arizali .halka { display: block; }
+    .arac.arizali .derece { fill: var(--ariza); font-weight: 700; font-size: 3.1px; }
+    .ozet { padding: 14px 16px 10px; border-bottom: 1px solid var(--cizgi); }
+    .ozet strong { font-size: 2.4rem; line-height: 1; margin-right: 8px; }
+    .ozet span { color: var(--gri); }
+    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    th, td { text-align: left; padding: 8px 16px; border-bottom: 1px solid #edf1f2; }
+    th { font-size: .85rem; color: var(--gri); font-weight: 600; }
+    .liste { max-height: calc(100vh - 250px); min-height: 120px; overflow: auto; }
+    #bos { padding: 16px; margin: 0; color: var(--gri); }
+    footer { padding: 0 20px 14px; text-align: center; font-size: .85rem; color: var(--gri); }
     footer a { color: inherit; }
+    @media (max-width: 720px) { main { grid-template-columns: 1fr; } .liste { max-height: none; } }
+    @media (prefers-reduced-motion: reduce) { .arac { transition: none; } }
   </style>
 </head>
 <body>
+<header>
+  <h1>Filo İzleme</h1>
+  <span class="ortam">{{ ortam }}</span>
+  <button id="ariza" type="button">Arıza enjekte et</button>
+</header>
+<div id="mesaj" role="status">Durum yükleniyor…</div>
 <main>
-  <h1>Çalışma Süresi Hesaplayıcı</h1>
-  <p class="alt">Dakika girin, saat ve dakika karşılığını görün.</p>
-  <form method="get" action="/">
-    <input name="minutes" id="minutes" inputmode="numeric" placeholder="ör. 90"
-           value="{{ raw }}" aria-label="Dakika" autofocus>
-    <button type="submit">Hesapla</button>
-  </form>
-  {% if result %}
-  <div class="sonuc" role="status">
-    {{ result.total }} dakika =
-    <strong>{{ result.text }}</strong>
-  </div>
-  {% endif %}
-  {% if error %}
-  <div class="hata" role="alert">{{ error }}</div>
-  {% endif %}
-  <footer>
-    <span>Ortam: <b>{{ env }}</b> · v{{ version }}</span>
-    <span><a href="/api/convert?minutes=90">API</a> · <a href="/health">/health</a></span>
-  </footer>
+  <section aria-label="Harita">
+    <svg id="harita" viewBox="0 0 100 100" role="img" aria-label="10 İHA'nın anlık konumu">
+      <defs>
+        <pattern id="izgara" width="10" height="10" patternUnits="userSpaceOnUse">
+          <path d="M10 0H0V10" fill="none" stroke="#cddcd4" stroke-width=".25"/>
+        </pattern>
+      </defs>
+      <path d="M-100 22H0C18 30 22 12 42 18S70 40 100 30H200V41H100C72 50 62 28 42 28S20 41 0 33H-100Z" fill="#cfe3ea"/>
+      <path d="M58 100C56 84 72 76 84 80S96 90 108 90H200V100Z" fill="#d5e6d3"/>
+      <rect x="-100" width="300" height="100" fill="url(#izgara)"/>
+      <path d="M47 50H53M50 47V53" stroke="#7a8a97" stroke-width=".5"/>
+    </svg>
+  </section>
+  <section aria-label="Alarmlar">
+    <div class="ozet"><strong id="sayi">–</strong><span>toplam alarm (eşik {{ esik }} °C)</span></div>
+    <div class="liste">
+      <table>
+        <thead><tr><th scope="col">Araç</th><th scope="col">Sıcaklık</th><th scope="col">Saat</th></tr></thead>
+        <tbody id="alarmlar"></tbody>
+      </table>
+      <p id="bos" hidden>Kayıtlı alarm yok.</p>
+    </div>
+  </section>
 </main>
+<footer>Simülasyon verisi · v{{ surum }} · <a href="/api/durum">/api/durum</a> · <a href="/health">/health</a></footer>
+
+<script>
+  const $ = (id) => document.getElementById(id);
+  const SVG = "http://www.w3.org/2000/svg";
+  const araclar = new Map();   // araç no → SVG öğeleri
+  const derece = (d) => d.toFixed(1).replace(".", ",") + " °C";
+  let duyuruBitis = 0;         // düğme mesajı bu ana kadar ekranda kalır
+
+  function mesaj(metin, hata = false) {
+    $("mesaj").textContent = metin;
+    $("mesaj").classList.toggle("hata", hata);
+  }
+  function duyur(metin, hata) { mesaj(metin, hata); duyuruBitis = Date.now() + 5000; }
+
+  function oge(ad, ozellik, ebeveyn) {
+    const e = document.createElementNS(SVG, ad);
+    for (const k in ozellik) e.setAttribute(k, ozellik[k]);
+    return ebeveyn.appendChild(e);
+  }
+  function aracOlustur(id) {
+    const g = oge("g", { class: "arac" }, $("harita"));
+    oge("circle", { class: "halka", r: 4.4 }, g);
+    oge("circle", { class: "govde", r: 2.7 }, g);
+    oge("text", { class: "no" }, g).textContent = id;
+    const a = { g, derece: oge("text", { class: "derece", y: 7.4 }, g) };
+    araclar.set(id, a);
+    return a;
+  }
+
+  function ciz(durum) {
+    for (const v of durum.araclar) {
+      const a = araclar.get(v.id) || aracOlustur(v.id);
+      a.g.style.transform = `translate(${v.x}px, ${v.y}px)`;
+      a.g.classList.toggle("arizali", v.arizali);
+      a.derece.textContent = Math.round(v.sicaklik) + " °C";
+    }
+    $("sayi").textContent = durum.alarm_sayisi;
+    $("bos").hidden = durum.alarmlar.length > 0;
+    $("alarmlar").replaceChildren(...durum.alarmlar.map((k) => {
+      const tr = document.createElement("tr");
+      const saat = new Date(k.zaman * 1000).toLocaleTimeString("tr-TR");
+      for (const metin of ["İHA " + k.arac_id, derece(k.sicaklik), saat])
+        tr.insertCell().textContent = metin;
+      return tr;
+    }));
+    if (Date.now() > duyuruBitis) {
+      const arizali = durum.araclar.filter((v) => v.arizali).map((v) => "İHA " + v.id);
+      mesaj(arizali.length ? "Arızalı: " + arizali.join(", ") : "Bütün araçlar normal.");
+    }
+  }
+
+  async function yenile() {
+    try {
+      const r = await fetch("/api/durum", { signal: AbortSignal.timeout(10000) });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      ciz(await r.json());
+    } catch (e) {
+      duyuruBitis = 0;
+      mesaj("Sunucuya ulaşılamıyor, yeniden deneniyor… (" + e.message + ")", true);
+    }
+    setTimeout(yenile, 1000);
+  }
+
+  $("ariza").addEventListener("click", async () => {
+    $("ariza").disabled = true;
+    try {
+      const r = await fetch("/api/ariza", { method: "POST" });
+      const v = await r.json();
+      if (r.ok) duyur(`İHA ${v.arac_id} arızalandı, motoru ısınıyor…`);
+      else duyur(v.error, true);
+    } catch (e) {
+      duyur("Arıza gönderilemedi: " + e.message, true);
+    }
+    $("ariza").disabled = false;
+  });
+
+  yenile();
+</script>
 </body>
 </html>

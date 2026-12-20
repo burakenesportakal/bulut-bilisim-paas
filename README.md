@@ -1,72 +1,72 @@
-# Çalışma Süresi Hesaplayıcı
+# Filo İzleme
 
-YMH437 Bulut Bilişim dönem projesi. Kullanıcı dakika girer, uygulama saat ve dakika karşılığını gösterir (90 → 1 saat 30 dakika).
-Aynı kod (v1.0) hem **IaaS** (sanal sunucu) hem **PaaS** (yönetilen platform) üzerinde yayımlanır.
+YMH437 Bulut Bilişim dönem projesi. Haritada 10 İHA hareket eder. Birinin motor sıcaklığı 90 °C'yi geçince alarm oluşur ve SQLite veritabanına yazılır.
+Aynı kod (v2.0.0) hem **IaaS** (Google Cloud VM) hem **PaaS** (Render) üzerinde çalışır.
+
+**Deney:** İki ortamda da alarm üretilir ve servis yeniden başlatılır. VM'de kayıt kalıcı diskte durur; Render'ın ücretsiz planında yerel disk geçicidir.
+
+Veriler simülasyondur. Önceki uygulama (Çalışma Süresi Hesaplayıcı, v1.0) `main` dalında yedek olarak durur.
 
 ## Dosyalar
 ```
 app.py                 Flask uygulaması (WSGI giriş noktası: app:app)
-templates/index.html   Ana sayfa formu
-requirements.txt       Flask, Gunicorn
-Procfile               PaaS başlangıç komutu (Heroku/Render tarzı)
-.python-version        PaaS için Python sürümü
+cekirdek.py            Konum, sıcaklık, alarm kaydı (SQLite)
+templates/index.html   SVG harita ve alarm listesi (dış kütüphane yok)
 tests/test_app.py      unittest testleri
-scripts/smoke_test.py  Canlı adres testi (IaaS + PaaS çapraz test)
-deploy/iaas/           IaaS kurulum betikleri, systemd servisi, Nginx ayarı (Kişi 2)
+scripts/smoke_test.py  Canlı adres testi (bir veya daha fazla adres)
+deploy/iaas/           VM kurulum betikleri (ayrıntı: docs/IAAS.md)
 docs/                  Gereksinimler, test sonuçları, karşılaştırma, ekran görüntüleri
+sunum/                 Slaytlar ve konuşma metinleri
 ```
 
 ## Uç noktalar
-| Yol | Yanıt |
+| İstek | Yanıt |
 |---|---|
-| `/` | Dakika giriş formu ve sonuç |
-| `/api/convert?minutes=90` | `{"input": 90, "hours": 1, "minutes": 30, "text": "1 saat 30 dakika"}` |
-| `/api/convert?minutes=-10` | HTTP 400 `{"error": "Dakika negatif olamaz."}` |
-| `/health` | HTTP 200 `{"status": "ok", "version": "1.0.0", "environment": "IaaS", ...}` |
+| `GET /` | Harita ve alarm listesi |
+| `GET /api/durum` | `{ortam, araclar: [{id, x, y, sicaklik, arizali}], alarmlar: [{id, arac_id, sicaklik, zaman}], alarm_sayisi}` |
+| `POST /api/ariza` | Gövde `{"arac_id": 3}`; boşsa rastgele araç. Başarılı 201, geçersiz araç 400, araç zaten arızalı 409 |
+| `GET /health` | `{status: "ok", environment, version: "2.0.0", python, alarm_sayisi}` |
 
-## Yerelde çalıştırma (Linux / macOS)
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-flask --app app run            # http://127.0.0.1:5000
-python -m unittest -v          # 11 test
-```
+`alarmlar` son 20 kaydı yeniden eskiye verir; `alarm_sayisi` toplamdır. `zaman` Unix saatidir (saniye).
+
+## Nasıl çalışır?
+1. Konum ve normal sıcaklık (60-70 °C) saatten hesaplanır; arka planda döngü yoktur.
+2. Arıza enjekte edilince `alarmlar` tablosuna başlangıç saati yazılır.
+3. Aracın sıcaklığı saniyede 3 °C artar, 7-10 saniyede 90 °C'yi geçer.
+4. `/api/durum` bunu fark eder ve alarmı aynı satıra bir kez yazar. Kimse durum istemezse alarm yazılmaz.
+5. 60 saniye sonra motor normale döner, alarm kaydı kalır.
+
+Bellekte durum tutulmaz; bu yüzden VM'deki iki Gunicorn işçisi aynı sonucu verir.
 
 ## Ortam değişkenleri
-| Değişken | Açıklama | Örnek |
+| Değişken | VM (IaaS) | Render (PaaS) |
 |---|---|---|
-| `APP_ENV` | Sayfada ve /health'te görünen ortam adı | `IaaS` veya `PaaS` |
-| `PORT` | Dinlenecek port (PaaS genelde kendisi verir) | `8000` |
+| `APP_ENV` | `IaaS` | `PaaS` |
+| `DB_PATH` | `/var/lib/sure/alarmlar.db` | Verilmez; uygulama klasöründeki `alarmlar.db` kullanılır |
+| `PORT` | Kullanılmaz (Gunicorn 127.0.0.1:8000) | Platform verir |
 
-## IaaS (Kişi 2): Ubuntu VM
-Ubuntu 24.04 VM'de Nginx → Gunicorn (systemd servisi) → Flask. VM açıldıktan sonra depo klasöründen tek komut:
+## Yerelde çalıştırma
+Linux / macOS:
 ```bash
-SSH_KEY=~/.ssh/anahtar.pem deploy/iaas/gonder.sh ubuntu@VM_IP
+python3 -m venv .venv && source .venv/bin/activate
+pip install -r requirements.txt
+flask --app app run            # http://127.0.0.1:5000
+python -m unittest -v          # 18 test
 ```
-Kod SSH ile kopyalanır (depo özel olduğu için VM'de `git clone` yapılmaz), `deploy/iaas/kurulum.sh` paketleri, servisi,
-Nginx'i ve güvenlik duvarını kurar. Yeni sürüm için aynı komut tekrar çalıştırılır. Panel ayarları, HTTPS, test ve bakım:
-[docs/IAAS.md](docs/IAAS.md).
+Windows (PowerShell):
+```powershell
+python -m venv .venv
+.venv\Scripts\python -m pip install -r requirements.txt
+.venv\Scripts\python -m flask --app app run
+.venv\Scripts\python -m unittest -v
+```
 
-## PaaS (Kişi 3): Render
-Depoda hazır `render.yaml` (Blueprint) var:
-1. render.com'da GitHub ile giriş yap, `mselim13/bulut-bilisim` deposuna erişim ver.
-2. **New > Blueprint** seç, bu depoyu seç, **Apply** de. Servis adı: `calisma-suresi-paas`.
-3. Dağıtım bitince adres `https://calisma-suresi-paas.onrender.com` benzeri olur (ad doluysa Render sonek ekler).
-
-Blueprint'in yaptığı ayarlar (elle **New > Web Service** ile kurarsan aynılarını gir):
-- Runtime: Python 3 (sürüm `.python-version` dosyasından), plan: Free, bölge: Frankfurt, dal: `main`
-- Build command: `pip install -r requirements.txt`
-- Start command: `gunicorn app:app --bind 0.0.0.0:$PORT`
-- Health check path: `/health`
-- Environment: `APP_ENV=PaaS`
-
-Not: Free planda servis 15 dk boşta kalınca uyur; ilk istek ~1 dk sürebilir. Demodan önce adresi bir kez açın.
-
-Azure App Service'te başlangıç komutu: `gunicorn --bind=0.0.0.0 --timeout 600 app:app`
+## Yayımlama
+- **IaaS:** `SSH_KEY=~/.ssh/ANAHTAR deploy/iaas/gonder.sh KULLANICI@VM_IP` (ayrıntı: [docs/IAAS.md](docs/IAAS.md)). Servis dosyasında `StateDirectory=sure` ve `DB_PATH` satırları olmalı; yoksa SQLite açılamaz ve uygulama 500 verir.
+- **PaaS:** Render'da `main2` dalından yeni bir Web Service (ayrıntı: [docs/PAAS.md](docs/PAAS.md)). `render.yaml` eski servise ve `main` dalına bağlıdır, yeni sürümde kullanılmaz.
 
 ## Doğrulama
 ```bash
-python scripts/smoke_test.py https://IAAS-ADRESI https://PAAS-ADRESI
+python scripts/smoke_test.py http://34.116.186.148 https://RENDER-ADRESI
 ```
-Her iki adres için 9/9 başarılı olmalı.
+Her adres için 7/7 başarılı olmalı. Betik gerçek bir arıza enjekte eder, yani her çalıştırma alarm sayısını 1 artırır.

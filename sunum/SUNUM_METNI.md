@@ -1,30 +1,38 @@
-# Kişi 1 sunum metni (toplam ~6 dk)
-Bölümler: 00:00-03:00 giriş (slayt 1-3), 15:00-18:00 karşılaştırma ve sonuç (slayt 4-7). Köşeli parantezli yerleri gerçek değerlerle doldur.
+# Kişi 1 (Selim) sunum metni
+Bölümler: 0-3 dk giriş (slayt 1-3), 15-18 dk karşılaştırma ve sonuç (slayt 4-7).
+Bu dosyayı `scripts/kisi1_slaytlar.py` üretir; değişikliği oradaki NOTLAR listesinde yapın.
 
-## Slayt 1: Aynı uygulama, iki bulut modeli
+Slayt 4 ve 5'in metni iki ortamın test edildiğini ve Render'da kaydın silindiğini varsayar. Demodaki sonuç farklı çıkarsa metni gördüğünüz sonuca göre düzeltin.
 
-(00:00-00:30) Merhaba, biz [ekip]. Projemizde tek bir basit web uygulamasını hem IaaS hem PaaS üzerinde yayımladık ve iki deneyimi karşılaştırdık. Ben uygulamayı ve entegrasyonu, [Kişi 2] IaaS tarafını, [Kişi 3] PaaS tarafını hazırladı.
+## Slayt 1: Filo İzleme: aynı uygulama, iki bulut modeli
 
-## Slayt 2: Dakikayı saate çeviren tek sayfalık bir uygulama
+(00:00-00:30) Merhaba, biz Selim, Yunus ve Burak. On İHA'yı izleyen bir uygulama yaptık. Motor sıcaklığı 90 dereceyi geçen araç için alarm kaydediyor. Aynı kodu iki bulut modelinde çalıştırdık ve aynı deneyi yaptık: servisi yeniden başlatınca alarm kayıtlarına ne oluyor?
 
-(00:30-01:30) Uygulamamız Çalışma Süresi Hesaplayıcı. Kullanıcı dakika girer, uygulama saat ve dakika karşılığını gösterir: 90 dakika 1 saat 30 dakika eder. Negatif ya da metin girişte açıklayıcı hata verir. Basit tuttuk çünkü amaç uygulamanın kendisi değil, aynı kodun iki farklı bulut modelinde nasıl yayımlandığını göstermek.
+## Slayt 2: On İHA'yı izler, aşırı ısınanı kaydeder
 
-## Slayt 3: Tek kod tabanı, iki dağıtım yolu
+(00:30-01:30) Solda harita, sağda alarm listesi var. Arıza enjekte et düğmesine basınca bir aracın motoru saniyede 3 derece ısınıyor, 7-10 saniyede 90 dereceyi geçiyor ve alarm veritabanına bir kez yazılıyor. 60 saniye sonra motor normale dönüyor ama alarm kaydı kalıyor. Veriler simülasyon; amacımız telemetri üretmek değil, iki bulut modelini aynı yükle karşılaştırmak.
 
-(01:30-03:00) Mimarimiz şöyle: tek bir Git deposu ve v1.0 etiketi var. Kişi 2 bu sürümü bir Ubuntu sanal makineye Gunicorn ve systemd ile kurdu, Kişi 3 aynı sürümü yönetilen bir PaaS hizmetine bağladı. Kodda ortam için hiçbir değişiklik yapmadık; port ve ortam adı ortam değişkenlerinden okunuyor. Her iki adreste de aynı üç uç nokta var. Şimdi sözü IaaS kısmı için [Kişi 2]ye bırakıyorum.
+## Slayt 3: Tek Git deposu, iki dağıtım yolu
 
-## Slayt 4: Aynı testler, üç ortamda aynı sonuç
+(01:30-03:00) Tek bir Git deposu var. Yunus bu kodu Google Cloud'da bir sanal makineye kurdu, Burak aynı commit'i Render'a bağladı. Kodda ortam için değişiklik yok; ortam adı ve veritabanı yolu ortam değişkenlerinden okunuyor. Alarmlar ikisinde de SQLite dosyasında. Fark, dosyanın durduğu diskte: VM'de kalıcı disk, Render'ın ücretsiz planında geçici disk. VM'de iki Gunicorn işçisi çalıştığı için bellekte durum tutmadık; konum ve sıcaklık saatten, arızalar veritabanından geliyor. Şimdi söz Yunus'ta.
 
-(15:00-15:45) Entegrasyon aşamasında aynı örnek girişleri yerelde, IaaS adresinde ve PaaS adresinde test ettim. Yerelde 11 birim testi geçti; canlı test betiği iki adrese de aynı 9 isteği gönderdi ve hepsi beklenen sonucu verdi. Yani kullanıcı açısından iki ortam arasında fark yok; fark arka planda kimin ne yönettiğinde.
+## Slayt 4: Aynı testler: yerelde ve iki bulutta
+
+(15:00-15:30) Uygulamayı 18 birim testiyle denedik. Canlı test betiği her iki adrese aynı 7 kontrolü uyguluyor: sağlık, sayfa, 10 araç, geçersiz araç, arıza, ikinci arıza ve 12 saniye içinde tek alarm. Yani uygulama iki ortamda da aynı davranıyor. Yeniden başlatmadaki fark koddan değil, diskten geliyor.
 
 ## Slayt 5: Kim neyi yönetti?
 
-(15:45-16:45) Bu tablo karşılaştırmanın özeti. Donanım her iki modelde de sağlayıcının. IaaS tarafında sanal makineden işletim sistemine, Python kurulumundan Gunicorn servisine ve güvenlik duvarına kadar her şeyi biz yönettik. PaaS tarafında ise yalnızca kodu ve başlangıç komutunu verdik; geri kalanını platform üstlendi.
+(15:30-16:30) Donanım her iki modelde de sağlayıcının. IaaS'ta sanal makineden HTTPS'e kadar her şey bizdeydi. PaaS'ta bunları platform üstlendi. Ama son iki satıra bakın: uygulama kodu ve verinin kalıcılığı iki modelde de bizim sorumluluğumuz. VM'de kalıcı klasörü biz ayarladık; Render'da ücretsiz planın diski geçici olduğu için veriyi nerede saklayacağımızı ayrıca düşünmemiz gerekiyor.
 
 ## Slayt 6: Kurulum, dağıtım ve bakım
 
-(16:45-17:30) Süreç açısından: IaaS ilk kurulumu bizim için yaklaşık [X] dakika sürdü, PaaS yaklaşık [Y] dakika. Yeni sürüm yayınlamak IaaS'ta SSH ile bağlanıp kodu çekmek ve servisi yeniden başlatmak demek; PaaS'ta git push yeterli. Bakım yükü IaaS'ta bizde, PaaS'ta platformda. Köşeli parantezli değerleri Kişi 2 ve 3'ün gerçek ölçümleriyle güncelleyin.
+(16:30-17:15) Süreleri slayttan okuyun. VM'de kurulum için makineyi açıp betiği çalıştırdık; yeni sürüm tek komut ama elle. Render'da depoyu bağladık; yeni sürüm git push ile kendiliğinden yayımlanıyor. Bakım IaaS'ta bizde, PaaS'ta platformda. PaaS'ın bedeli geçici disk, uyku modu ve daha az esneklik.
 
-## Slayt 7: Kontrol mü, hız mı?
+## Slayt 7: Kontrol sizdeyse sorumluluk da sizde
 
-(17:30-18:00) Sonuç olarak: aynı kod iki ortamda da aynı sonucu verdi. IaaS bize tam kontrol verdi ama her katmanın bakımı bizdeydi. PaaS sunucu yönetimini ortadan kaldırdı ve yayını hızlandırdı. Bizim gibi basit bir web uygulaması için PaaS daha uygun; özel ihtiyaçlar varsa IaaS. Dinlediğiniz için teşekkürler, sorularınızı alabiliriz.
+(17:15-18:00) IaaS'ta kontrol ve sorumluluk bizde. PaaS'ta yayın çok daha kolay, ama platformun kurallarına göre tasarlamak gerekiyor. Gerçek bir projede PaaS ile yönetilen bir veritabanı kullanırdık. Dinlediğiniz için teşekkürler, sorularınızı alabiliriz.
+
+## Olası sorular (Selim)
+- **Veriler gerçek mi?** Hayır, simülasyon. Amaç telemetri üretmek değil, iki bulut modelini aynı yükle karşılaştırmak.
+- **Kimse sayfaya bakmıyorsa alarm oluşur mu?** Bu sürümde hayır; kontrol sayfa durum istediğinde yapılıyor. Gerçek sistemde araçlar veri gönderir ve ayrı bir işçi süreç kontrol ederdi.
+- **İki işçi aynı alarmı iki kez yazar mı?** Hayır. Güncelleme yalnızca alarm saati boşsa yapılıyor ve SQLite yazmaları sıraya sokuyor.
