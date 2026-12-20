@@ -43,11 +43,11 @@ Panelde yapılacaklar:
 
    | Port | Kaynak | Neden |
    |---|---|---|
-   | 22 (SSH) | Yalnızca kendi IP adresiniz | Yönetim |
+   | 22 (SSH) | Yalnızca kendi IP adresiniz (`x.x.x.x/32`); Google Cloud'da panelin tarayıcıdan SSH düğmesi için ayrıca `35.235.240.0/20` | Yönetim |
    | 80 (HTTP) | Her yer | Uygulama |
    | 443 (HTTPS) | Her yer | Alan adıyla HTTPS kurulursa |
 
-   Azure'da "Network security group", AWS'de "Security group", Google Cloud'da "VPC firewall rules" ayarıdır (Google Cloud'un hazır `default-allow-ssh` kuralı 22'yi herkese açar; kaynağı kendi IP'nizle sınırlayın). 8000 portunu açmayın: Gunicorn yalnızca VM'in içinden erişilebilir.
+   Azure'da "Network security group", AWS'de "Security group", Google Cloud'da "VPC firewall rules" ayarıdır (Google Cloud'un hazır `default-allow-ssh` kuralı 22'yi herkese açar; kaynağı kendi IP'nizle sınırlayın). Mobil internet gibi IP'si değişen bir bağlantıdaysanız IP değişince kuralı güncelleyin; bu sırada tarayıcıdan SSH çalışmaya devam eder, uygulama (80) etkilenmez. 8000 portunu açmayın: Gunicorn yalnızca VM'in içinden erişilebilir.
 4. Genel (public) IP adresini not edin. Sunum boyunca adres değişmesin diye mümkünse statik IP seçin.
 
 Ekran görüntüsü: VM özet sayfası (boyut, disk, işletim sistemi, bölge) ve güvenlik kuralları. Abonelik kimliği ve hesap e-postası görünmesin.
