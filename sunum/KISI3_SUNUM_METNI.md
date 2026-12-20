@@ -1,42 +1,48 @@
-# Kişi 3 sunum metni ve 6 dakikalık demo planı (09:00-15:00)
-Konuşma metni her slaydın notlarında da var (PowerPoint → Notlar). `[ ]` yerlerini gerçek değerlerle doldur.
+# PaaS sunum metni ve 6 dakikalık demo planı (09:00-15:00, Burak)
+Tam konuşma metni her slaydın notlarında (PowerPoint → Notlar); notları `scripts/kisi3_slaytlar.py` üretir.
 
 | Süre | Slayt | Ne yapılır |
 |---|---|---|
-| 09:00-09:20 | 1 PaaS başlık | Kendini tanıt; "sunucu yönetmedik, kodu ve iki komutu verdik" |
-| 09:20-10:20 | 2 Sağlayıcı ve hazır ortam | Render, Free plan, Python 3.12 + Gunicorn, sınırlar, neden bu sağlayıcı |
-| 10:20-11:30 | 3 Uyarlama ve yayımlama | Kod değişmedi; build/start komutu, `$PORT`, `APP_ENV=PaaS`; Logs'ta dağıtımı göster |
-| 11:30-12:40 | 4 Canlı demo | Adres → 90 → "1 saat 30 dakika"; `/api/convert?minutes=90`; `/health` (`environment: PaaS`); `-10` hatası |
-| 12:40-14:10 | 5 Platformun yaptıkları | **Canlı otomatik dağıtım:** küçük commit push → Render Events'te yeni dağıtım → Logs → live. Sonra Logs / Metrics / Deploys / Environment sekmelerini göster; uyku modunu söyle; kendi kurulum süreni ver |
-| 14:10-15:00 | 6 IaaS karşılaştırma girdisi | Tabloyu oku, sözü Kişi 1'e ver |
+| 09:00-09:45 | 1 PaaS başlık | **Deneyi başlat:** arıza enjekte et, alarm düşene kadar bekle (7-10 sn), alarm sayısını söyle, sonra Render'da **Manual Deploy → Restart service** |
+| 09:45-10:45 | 2 Sağlayıcı ve hazır ortam | Render, Free plan, Python 3.12 + Gunicorn, uyku modu, **geçici disk** |
+| 10:45-12:00 | 3 Uyarlama ve yayımlama | Kod değişmedi; build/start komutu, `$PORT`, `APP_ENV=PaaS`, `DB_PATH` verilmedi |
+| 12:00-14:00 | 4 Canlı demo | Sayfayı yenile, alarm sayısına bak, farkı açıkla |
+| 14:00-14:30 | 5 Platformun yaptıkları | Deploys geçmişinden otomatik dağıtımı göster, Logs / Metrics / Environment |
+| 14:30-15:00 | 6 IaaS karşılaştırması | Tablonun son satırını vurgula, sözü Selim'e ver |
+
+## Ana cümle (slayt 4)
+"Aynı kod, aynı arıza. Yeniden başlattım ve alarm listesi boş. Kodda hata yok; ücretsiz planın diski geçici. Burada sunucu kurmadık, ama veriyi nerede saklayacağımızı ayrıca düşünmemiz gerekiyor."
+
+Bu cümle deneyin beklenen sonucudur ve **henüz denenmedi**. Deneyde farklı bir sonuç çıkarsa cümleyi değiştirin.
 
 ## Demo öncesi
-- **Otomatik dağıtım demosu için** hazırla: depoda tek satırlık değişiklik (ör. README'ye bir satır) ve `git push`. Dağıtım 2-4 dk sürer, o yüzden sunumdan önce bir kez dene; zaman yetmezse Render'da **Deploys** geçmişini ve önceki bir otomatik dağıtımı göster.
-- Panelden doğrulanan süreler (Deploys sekmesi): ilk dağıtım 46,7 sn; otomatik dağıtımlar 40,2 sn ve 29 sn. Render uyku modu uyarısı: 50 sn veya daha fazla gecikme.
-- Oturumdan ~2 dk önce adresi aç (ücretsiz plan uyku modundan ~1 dk'da uyanır).
-- Sekmeler hazır: ana sayfa, `/api/convert?minutes=90`, `/health`, Render paneli (Logs).
-- Yedek: `docs/ekran/paas_*.png` dosyalarını slayt 4'ün sağ kutusuna koy.
-- Panel ekran görüntülerinde e-posta, token, gizli ortam değişkeni görünmesin.
+- Oturumdan birkaç dakika önce sayfayı açın ve açık bırakın; sayfa her saniye istek gönderdiği için servis uyumaz.
+- Sekmeler: uygulama sayfası, `/health`, Render paneli (giriş yapılmış, servis sayfasında).
+- Alarm yalnızca sayfa açıkken yazılır. Yeniden başlatmadan önce listede göründüğünden emin olun.
+- **Canlı push yapmayın.** Push yeni dağıtım başlatır ve alarmları o da siler. 09.30'dan sonra kimse push yapmasın.
+- Yeniden başlatma sırasında sayfa "Sunucuya ulaşılamıyor, yeniden deneniyor" diyebilir; servis açılınca kendisi toparlanır.
+- Yedek: `docs/ekran/paas_once.png` ve `paas_sonra.png`.
+- Panel ekranında e-posta, token ve gizli değişken görünmesin.
 
 ## Olası sorular
-- *Uyku modu neden?* Ücretsiz planda 15 dk trafik yoksa süreç durur; ücretli planda yok.
-- *Port nasıl belirlendi?* Platform `$PORT` verir, Gunicorn `--bind 0.0.0.0:$PORT` ile dinler.
-- *IaaS'a göre ne kaybettik?* OS erişimi, ağ/port kontrolü, özel yazılım kurma esnekliği.
-- *Yeni sürüm nasıl yayınlanır?* `git push` → otomatik dağıtım.
+- **PaaS'ta veriyi nasıl korurdunuz?** Ücretli planda kalıcı disk ya da yönetilen PostgreSQL bağlardık.
+- **Render uykuya geçerse?** 15 dakika istek gelmezse uyur, ilk istek 50 saniye veya daha fazla gecikebilir. Sayfa açıkken her saniye istek gittiği için uyumaz.
+- **Uykuda da veri silinir mi?** Evet, Render ücretsiz planda yerel dosyaların uykuda da kaybolduğunu belirtiyor.
+- **Port nasıl belirlendi?** Platform `$PORT` verir, Gunicorn `--bind 0.0.0.0:$PORT` ile dinler.
+- **IaaS'a göre ne kaybettik?** İşletim sistemi erişimi, ağ/port kontrolü, özel yazılım kurma esnekliği, ücretsiz kalıcı disk.
+- **Yapay zekâ kullandınız mı?** Evet, kod ve belgelerde yararlandık.
 
-## Görev 6: birleştirme
-```powershell
-python scripts/kisi3_slaytlar.py https://GERCEK-ADRES.onrender.com   # slayt 4'teki adresi günceller
-python scripts/sunum_birlestir.py sunum/Kisi2_Slaytlar.pptx          # Kişi 1 + 2 + 3 → sunum/YMH437_Sunum_Birlesik.pptx
-```
-`scripts/sunum_birlestir.py` içindeki `EKIP` listesine üç üye adını yaz. Sonra PowerPoint'te aç, PDF olarak da kaydet (yedek).
+## Sunumu birleştirme
+1. `scripts/kisi3_slaytlar.py`'yi gerçek değerlerle çalıştırın (komut: `docs/PAAS.md`, bölüm 5).
+2. `scripts/sunum_birlestir.py` içindeki `EKIP` listesine üç ad soyadı yazın, kapak başlığını "Filo İzleme" yapın.
+3. `python scripts/sunum_birlestir.py sunum/Kisi2_Slaytlar.pptx`
+4. PowerPoint'te açıp her slayta bakın, PDF olarak da kaydedin.
 
-## Teslim öncesi kontrol (PDF'teki liste)
-- [ ] IaaS: sağlayıcı, VM, disk, gerekçe, yazılım yığını
-- [ ] IaaS: adres ve çalışan örnek istek/yanıt
-- [ ] PaaS: sağlayıcı, hazır ortam, çalışma zamanı
-- [ ] PaaS: adres ve çalışan işlev
+## Teslim öncesi kontrol
+- [ ] IaaS: sağlayıcı, VM, disk, gerekçe, yazılım yığını, adres ve örnek yanıt
+- [ ] PaaS: sağlayıcı, hazır ortam, çalışma zamanı, adres ve çalışan işlev
 - [ ] Karşılaştırmada ekip / sağlayıcı sorumlulukları ayrı
 - [ ] Tek PPTX/PDF, üç üye adı, iki adres
-- [ ] Canlı demo denendi, yedek ekran görüntüleri hazır
-- [ ] **Teslim ve oturum (21 veya 28 Aralık) durumu hocayla / e-Kampüs'ten teyit edildi** (son yükleme 18 Aralık'tı)
+- [ ] Slaytlarda "bekleniyor", "90 dakika", "hesaplayıcı" ya da `[ ]` kalmadı
+- [ ] Canlı demo denendi, dört önce/sonra görüntüsü hazır
+- [ ] Teslim ve oturum durumu hocayla teyit edildi (son yükleme 18 Aralık'tı)
