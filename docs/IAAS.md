@@ -23,7 +23,7 @@ Uygulama bir Ubuntu ya da Debian sanal makinesinde Gunicorn + systemd ile çalı
 | Erişim adresi | http://34.116.186.148 (geçici dış IP; VM durdurulursa değişir) |
 | Kod sürümü | `4d0d612` (main + Debian uyarlaması) |
 | Çapraz test (smoke_test.py) | 9/9 (20 Aralık 2026) |
-| İlk kurulum süresi | Panelde VM oluşturma [ dk ] + kurulum betiği 28 sn |
+| İlk kurulum süresi | Panelde VM oluşturma ~2 dk + kurulum betiği 28 sn (toplam ~3 dk) |
 | Yeni sürüm yayınlama süresi | 12 sn (`gonder.sh` tekrar çalıştırılır) |
 
 Kurulum betiği sürümleri ve kaynak bilgilerini VM'de `/opt/sure/kurulum-bilgisi.txt` dosyasına yazar; tabloyu oradan doldurun.

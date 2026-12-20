@@ -32,7 +32,7 @@
 ## Kurulum, dağıtım ve bakım
 | Ölçüt | IaaS | PaaS |
 |---|---|---|
-| İlk kurulum süresi | Panelde VM [ dk ] + kurulum betiği 28 sn | [ ör. ~20 dk ] |
+| İlk kurulum süresi | Panelde VM ~2 dk + kurulum betiği 28 sn (toplam ~3 dk) | [ ör. ~20 dk ] |
 | Kurulum adımı sayısı | Panel (VM, disk, güvenlik duvarı, SSH anahtarı) + 1 komut (betik 7 adım) | [ ör. depo bağla + 2 ayar ] |
 | Yeni sürüm yayınlama | 12 sn, elle tek komut | [ ör. ~2 dk, otomatik ] |
 | Kontrol / esneklik | Yüksek: her şey ayarlanabilir | Sınırlı: platformun sunduğu kadar |

@@ -20,7 +20,7 @@ Değerler 20 Aralık 2026'da kurulan Google Cloud VM'den alındı (`docs/IAAS.md
 
 **(06:30-08:00)** Şimdi canlı gösteriyorum: 34.116.186.148. 90 dakika giriyorum, 1 saat 30 dakika. /health adresinde ortamın IaaS olduğu ve Python sürümü görünüyor. Test betiğimiz bu adrese 9 istek gönderdi, 9'u da başarılı. Makineyi yeniden başlattığımızda da uygulama kendiliğinden açıldı.
 
-**(08:00-09:00)** IaaS'ın bize kattığı iş şu: işletim sistemi güncellemeleri, güvenlik duvarı, servis yönetimi, günlükler ve yeni sürüm yayınlama bizim sorumluluğumuzda. Yeni sürümü aynı komutu tekrar çalıştırarak yaklaşık 12 saniyede yayınlıyoruz; ilk kurulum betiği 28 saniye sürdü. Karşılığında her katmanı istediğimiz gibi ayarlayabiliyoruz. Sunumdan sonra makineyi ve diski silerek maliyeti kapatacağız. Şimdi aynı uygulamanın PaaS tarafı için sözü [Kişi 3]e bırakıyorum.
+**(08:00-09:00)** IaaS'ın bize kattığı iş şu: işletim sistemi güncellemeleri, güvenlik duvarı, servis yönetimi, günlükler ve yeni sürüm yayınlama bizim sorumluluğumuzda. Yeni sürümü aynı komutu tekrar çalıştırarak yaklaşık 12 saniyede yayınlıyoruz; panelde makineyi açmak yaklaşık 2 dakika, ilk kurulum betiği 28 saniye sürdü. Karşılığında her katmanı istediğimiz gibi ayarlayabiliyoruz. Sunumdan sonra makineyi ve diski silerek maliyeti kapatacağız. Şimdi aynı uygulamanın PaaS tarafı için sözü [Kişi 3]e bırakıyorum.
 
 ## Olası sorular
 - **Neden Nginx, Gunicorn'u doğrudan açmadınız mı?** Nginx bağlantıları ve yavaş istemcileri karşılar, HTTPS'i yönetir; Gunicorn yalnızca uygulamayı çalıştırır ve dışarıya kapalı kalır.
