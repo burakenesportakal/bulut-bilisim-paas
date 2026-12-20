@@ -1,0 +1,28 @@
+# Kişi 2 – IaaS: Gunicorn'u sürekli çalıştıran systemd servisi.
+# kurulum.sh bu dosyayı /etc/systemd/system/sure.service olarak kopyalar.
+# Gunicorn yalnızca 127.0.0.1'i dinler; dışarıya Nginx (80/443) açılır.
+
+[Unit]
+Description=Calisma Suresi Hesaplayici (YMH437, IaaS)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=sure
+Group=sure
+WorkingDirectory=/opt/sure/app
+EnvironmentFile=/etc/sure.env
+# Gunicorn'un kontrol soketi yazılabilir tek yerde, /run/sure altında durur (systemd oluşturur).
+RuntimeDirectory=sure
+ExecStart=/opt/sure/venv/bin/gunicorn app:app --bind 127.0.0.1:8000 --workers 2 --control-socket /run/sure/gunicorn.ctl --access-logfile - --error-logfile -
+Restart=always
+RestartSec=3
+
+# Servis kendi dosyaları dışında hiçbir yere yazamaz.
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

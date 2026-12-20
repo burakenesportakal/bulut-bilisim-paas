@@ -12,6 +12,7 @@ Procfile               PaaS başlangıç komutu (Heroku/Render tarzı)
 .python-version        PaaS için Python sürümü
 tests/test_app.py      unittest testleri
 scripts/smoke_test.py  Canlı adres testi (IaaS + PaaS çapraz test)
+deploy/iaas/           IaaS kurulum betikleri, systemd servisi, Nginx ayarı (Kişi 2)
 docs/                  Gereksinimler, test sonuçları, karşılaştırma, ekran görüntüleri
 ```
 
@@ -39,33 +40,13 @@ python -m unittest -v          # 11 test
 | `PORT` | Dinlenecek port (PaaS genelde kendisi verir) | `8000` |
 
 ## IaaS (Kişi 2): Ubuntu VM
+Ubuntu 24.04 VM'de Nginx → Gunicorn (systemd servisi) → Flask. VM açıldıktan sonra depo klasöründen tek komut:
 ```bash
-sudo apt update && sudo apt install -y python3-venv git
-git clone <DEPO-URL> app && cd app && git checkout v1.0
-python3 -m venv .venv && .venv/bin/pip install -r requirements.txt
-APP_ENV=IaaS .venv/bin/gunicorn app:app --bind 0.0.0.0:8000   # deneme
+SSH_KEY=~/.ssh/anahtar.pem deploy/iaas/gonder.sh ubuntu@VM_IP
 ```
-Sürekli çalışma için `/etc/systemd/system/sure.service`:
-```ini
-[Unit]
-Description=Calisma Suresi Hesaplayici
-After=network.target
-
-[Service]
-User=ubuntu
-WorkingDirectory=/home/ubuntu/app
-Environment=APP_ENV=IaaS
-ExecStart=/home/ubuntu/app/.venv/bin/gunicorn app:app --bind 0.0.0.0:8000 --workers 2
-Restart=always
-
-[Install]
-WantedBy=multi-user.target
-```
-```bash
-sudo systemctl daemon-reload && sudo systemctl enable --now sure
-journalctl -u sure -f      # günlükler
-```
-Güvenlik grubunda / güvenlik duvarında 8000 (veya Nginx ile 80/443) portunu açın; SSH (22) yalnızca kendi IP'nize açık kalsın.
+Kod SSH ile kopyalanır (depo özel olduğu için VM'de `git clone` yapılmaz), `deploy/iaas/kurulum.sh` paketleri, servisi,
+Nginx'i ve güvenlik duvarını kurar. Yeni sürüm için aynı komut tekrar çalıştırılır. Panel ayarları, HTTPS, test ve bakım:
+[docs/IAAS.md](docs/IAAS.md).
 
 ## PaaS (Kişi 3): Render
 Depoda hazır `render.yaml` (Blueprint) var:
