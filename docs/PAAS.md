@@ -1,77 +1,97 @@
-# PaaS bölümü (Kişi 3)
+# PaaS bölümü (Kişi 3 · Burak)
 
-> `[ ]` ile işaretli yerler dağıtım sırasında gerçek değerlerle doldurulur. Sağlayıcı bilgileri Render dokümanlarına dayanır; panelde gördüğünüzle farklıysa panelin değerini yazın.
+> `[ ]` ile işaretli yerler yeni servis açılınca gerçek değerlerle doldurulur. Sağlayıcı bilgileri Render dokümanlarına dayanır; panelde gördüğünüz farklıysa panelin değerini yazın.
 
 ## 1. Sağlayıcı seçimi: Render Web Service
 | Ölçüt | Değer |
 |---|---|
-| Neden Render | Ücretsiz plan, Git deposundan otomatik dağıtım, Python desteği, HTTPS otomatik, kart gerektirmeden başlanabilir (panelde teyit edin) |
-| Plan | Free web service (512 MB RAM, 0.1 CPU) |
-| Sınırlar | 15 dk trafik yoksa uyur, ilk istek 50 sn veya daha fazla sürebilir; aylık 750 ücretsiz örnek saati; yerel disk kalıcı değil |
-| Maliyet | 0 TL (uygulama veritabanı kullanmıyor, kalıcı disk gerekmiyor) |
-| Alternatif | Azure App Service (F1 ücretsiz plan, Azure hesabı gerekir) |
-| Bölge | Frankfurt (render.yaml) |
+| Neden Render | Ücretsiz plan, Git deposundan otomatik dağıtım, Python desteği, otomatik HTTPS |
+| Plan | Free web service (512 MB RAM, 0.1 CPU); uygulama tek bir hafif Flask süreci olduğu için yeterli |
+| Sınırlar | 15 dk istek gelmezse uyur, ilk istek 50 sn veya daha fazla sürebilir; aylık 750 ücretsiz örnek saati |
+| Disk | **Geçici:** yerel dosyalar yeniden başlatmada, yeni dağıtımda ve uykuda silinir |
+| Maliyet | 0 TL |
+| Bölge | Frankfurt |
 | Çalışma zamanı | Python 3.12 (`.python-version` dosyasından), Gunicorn |
 
-## 2. Uyarlama (Görev 2): ortak kodda değişiklik yok
-Uygulama kodu (`app.py`) v1.0 ile aynı. Eklenenler yalnızca dağıtım ayarı:
+## 2. Uyarlama: ortak kodda değişiklik yok
+VM'de çalışan commit'in aynısı kullanılır. Farkı yalnızca ayarlar yaratır:
 | Ayar | Değer |
 |---|---|
 | Build command | `pip install -r requirements.txt` |
 | Start command | `gunicorn app:app --bind 0.0.0.0:$PORT` (port platformdan gelir) |
-| Ortam değişkenleri | `APP_ENV=PaaS` (Python sürümü `.python-version` dosyasından okunur) |
+| `APP_ENV` | `PaaS` |
+| `DB_PATH` | Verilmez; SQLite dosyası uygulama klasöründe (`alarmlar.db`), yani geçici diskte oluşur |
 | Health check path | `/health` |
-| Dosyalar | `Procfile` (zaten vardı), `render.yaml` (Kişi 1 ekledi, Blueprint; servis adı `calisma-suresi-paas`) |
 
-## 3. Yayımlama adımları (panelde, ~15-20 dk)
-1. render.com → GitHub ile giriş (kendi hesabınız; şifreyi kimseyle paylaşmayın).
-2. **New → Web Service** → depoyu seçin (organizasyon/başka kişinin deposuysa Render GitHub uygulamasına erişim izni verin veya depoyu kendi hesabınıza fork'layın).
-3. Branch: `main` (veya `v1.0` etiketinin olduğu commit). Runtime: **Python 3**. Instance type: **Free**.
-4. Build / Start command'ları yukarıdaki gibi girin. Environment'a `APP_ENV=PaaS` ekleyin.
-   - Daha kolayı: **New → Blueprint** → depoyu seç → **Apply**; `render.yaml` her şeyi otomatik ayarlar.
-5. **Create Web Service**. Logs sekmesinde `Build successful` ve `Your service is live` satırlarını bekleyin.
-6. Adresi kaydedin: `https://calisma-suresi-paas.onrender.com` (ad doluysa Render sonek ekler)
+## 3. Yayımlama adımları
+1. Kodu Render'ın gördüğü depoya gönderin:
+   ```powershell
+   git switch main2
+   git pull
+   git push paas main2
+   ```
+2. Render panelinde **New → Web Service → bulut-bilisim-paas**. Blueprint kullanmayın: `render.yaml` eski servise ve `main` dalına bağlı.
+3. Alanlar: Name `filo-izleme-paas`, Branch `main2`, Region Frankfurt, Runtime Python 3, Instance Type Free. Komutlar, `APP_ENV` ve health yolu yukarıdaki gibi.
+4. Logs sekmesinde `Your service is live` satırını bekleyin; adresi ve dağıtım süresini not edin.
 
-## 4. Test (Görev 4)
+Eski `calisma-suresi-paas` servisi (v1.0) yedek olarak açık kalır.
+
+| | Değer |
+|---|---|
+| Canlı adres | [ ] |
+| Kurulan commit | [ ] (VM ile aynı olmalı) |
+| İlk dağıtım süresi | [ ] |
+
+## 4. Test
 ```powershell
-python scripts/smoke_test.py https://calisma-suresi-paas.onrender.com
+python scripts/smoke_test.py https://RENDER-ADRESI
 ```
-İlk istek uyku modundan uyanırken 50+ sn sürebilir; testten önce adresi tarayıcıda bir kez açın.
+Beklenen 7/7; çıktı `docs/TEST_SONUCLARI.md` dosyasına eklenir. Sonuç: [ ]
 
-| İstek | Beklenen | Sonuç |
-|---|---|---|
-| `/health` | 200, `status: ok`, `environment: PaaS` | ✅ |
-| `/api/convert?minutes=90` | 200, hours 1, minutes 30 | ✅ |
-| `/api/convert?minutes=0 / 59 / 60 / 1440` | 0:0, 0:59, 1:0, 24:0 | ✅ |
-| `/api/convert?minutes=-10` | 400, hata mesajı | ✅ |
-| `/api/convert?minutes=abc` | 400, hata mesajı | ✅ |
-| Telefon / başka tarayıcıdan ana sayfa | Form açılır, 90 → 1 saat 30 dakika | [ ] (elle denenecek) |
-| Smoke test toplamı | 9/9 | ✅ 9/9 (2026-12-20 18:48) |
+## 5. Kalıcılık deneyi
+1. **Arıza enjekte et**'e basın, sayfa açıkken alarmı bekleyin (7-10 sn). Ekran görüntüsü: `paas_once.png`
+2. Render'da **Manual Deploy → Restart service**. Süreyi not edin.
+3. Sayfayı yenileyin. Ekran görüntüsü: `paas_sonra.png`
 
-### Alınacak ekran görüntüleri (`docs/ekran/` altına koyun; gizli bilgi olmasın)
-- [ ] `paas_ortam.png`: servis ayarları (plan, runtime, bölge, build/start komutu)
-- [ ] `paas_dagitim.png`: Events / Logs sayfasında başarılı dağıtım
-- [x] `paas_90dk.png`: PaaS adresinde 90 dk sonucu
-- [x] `paas_health.png`: `/health` yanıtı (`environment: PaaS`)
-- [x] `paas_hata.png`: negatif girişte hata
+| | Değer |
+|---|---|
+| Önceki alarm sayısı | [ ] |
+| Sonraki alarm sayısı | [ ] (beklenen: 0) |
+| Yeniden başlatma süresi | [ ] |
 
-**Canlı adres:** https://calisma-suresi-paas.onrender.com · Render'daki Python: 3.12.16 · `/health` → `environment: PaaS` · yanıt süreleri ~85 ms (sıcak) .
+Beklenen olmazsa küçük bir commit push'layıp yeni dağıtımla deneyin ve sunum cümlesini gördüğünüz sonuca göre yazın.
 
-**Render Deploys geçmişi (panelden):** Blueprint dağıtımı 46,7 sn; push ile otomatik tetiklenen dağıtımlar 40,2 sn ve 29 sn. Kaynak: `burakenesportakal/bulut-bilisim-paas`, Auto-Deploy: On Commit.
+**Veriyi korumak için:** ücretli planda kalıcı disk ya da yönetilen PostgreSQL.
 
-## 5. IaaS ile fark (Görev 5)
-Sunumda "elle kurduğumuz X, PaaS'ta nasıl sağlandı" cümlesi için:
+### Ekran görüntüleri (`docs/ekran/`, gizli bilgi olmasın)
+- [ ] `paas_filo_ortam.png`: yeni servisin ayarları
+- [ ] `paas_filo_dagitim.png`: başarılı dağıtım günlüğü
+- [ ] `paas_once.png` ve `paas_sonra.png`: deney
+
+Dosyalar hazır olunca slaytlar:
+```powershell
+python scripts/kisi3_slaytlar.py --url https://RENDER-ADRESI --dagitim "47 sn" --once 1 --sonra 0
+```
+
+## 6. IaaS ile fark
 | IaaS'ta elle yaptığımız | PaaS'ta nasıl sağlandı |
 |---|---|
-| VM ve disk oluşturma, boyut seçimi | Yok; plan seçmek yeterli (512 MB / 0.1 CPU), disk görünmez |
-| `apt install python3-venv git` | `.python-version` ile çalışma zamanı seçilir, platform kurar |
-| `git clone` + `pip install -r requirements.txt` | Platform depoyu çeker, build command'ı çalıştırır |
+| VM ve disk oluşturma, boyut seçimi | Plan seçmek yeterli (512 MB / 0.1 CPU) |
+| `apt install python3 python3-venv` | `.python-version` ile sürüm seçilir, platform kurar |
+| Kodu SSH ile gönderme + `pip install -r requirements.txt` | Platform depoyu çeker, build komutunu çalıştırır |
 | systemd servisi (`Restart=always`) | Platform süreci izler, çökerse yeniden başlatır |
-| Güvenlik grubu / port açma | Yalnızca HTTPS dışarı açık, port `$PORT` ile verilir |
-| HTTPS (Nginx + Let's Encrypt) | `onrender.com` adresinde otomatik sertifika |
+| Güvenlik duvarı, port açma, Nginx | Port `$PORT` ile verilir; ağ erişimi otomatik |
+| HTTPS (alan adı verilirse Let's Encrypt) | `onrender.com` adresinde otomatik sertifika |
 | `journalctl -u sure` | Panelde Logs sekmesi |
-| SSH → `git pull` → restart | `git push` → otomatik dağıtım (Auto-Deploy) |
+| `gonder.sh` ile yeni sürüm | `git push` → otomatik dağıtım |
+| `/var/lib/sure` kalıcı klasörü | Ücretsiz planda kalıcı disk yok |
 | İşletim sistemi yamaları | Sağlayıcı |
-Bedeli: ücretsiz planda uyku modu (soğuk başlatma), sınırlı CPU/RAM, işletim sistemine erişim yok.
 
-Sunum öncesi ısınma: oturumdan ~2 dk önce adresi açın (uyku modu demoyu geciktirmesin). Sunum bitince gereksiz kaynakları kapatın (Suspend/Delete).
+Bedeli: geçici disk, uyku modu, sınırlı CPU/RAM, işletim sistemine erişim yok.
+
+## 7. Önceki sürüm (v1.0) ölçümleri
+Çalışma Süresi Hesaplayıcı, https://calisma-suresi-paas.onrender.com, 20 Aralık 2026:
+- Canlı test 9/9, Python 3.12.16, sıcak yanıt süresi ~85 ms.
+- İlk dağıtım 46,7 sn; push ile başlayan dağıtımlar 40,2 sn ve 29 sn (Render Deploys geçmişi).
+
+Sunum bitince, hocaya sorduktan sonra servisleri askıya alın (Suspend).
