@@ -14,17 +14,17 @@ Uygulama bir Ubuntu ya da Debian sanal makinesinde Gunicorn + systemd ile çalı
 ## Özet (sunum ve karşılaştırma için)
 | | Değer |
 |---|---|
-| Sağlayıcı / hizmet | [ ör. Azure Virtual Machines ] |
-| Bölge | [ ör. West Europe ] |
-| VM boyutu | [ ör. Standard_B1s: 1 vCPU, 1 GiB RAM ] |
-| Sistem diski | [ ör. 30 GiB Standard SSD ] |
-| İşletim sistemi | [ ör. Ubuntu 24.04 LTS ] |
-| Yazılım yığını | Python 3, venv, Flask, Gunicorn, Nginx, systemd, ufw |
-| Erişim adresi | [ http://IP ya da https://alan-adi ] |
-| Kod sürümü | [ commit ] |
-| Çapraz test (smoke_test.py) | [ 9/9 ] |
-| İlk kurulum süresi | [ VM oluşturma + kurulum, dk ] |
-| Yeni sürüm yayınlama süresi | [ gonder.sh, dk ] |
+| Sağlayıcı / hizmet | Google Cloud Compute Engine |
+| Bölge | europe-central2-a (Varşova) |
+| VM boyutu | e2-medium: 2 vCPU, 4 GB RAM |
+| Sistem diski | 10 GB (kurulumdan sonra 2,4 GB dolu) |
+| İşletim sistemi | Debian 13 (trixie), x86_64 |
+| Yazılım yığını | Python 3.13.5, venv, Flask 3.1.3, Gunicorn 27.0.1, Nginx 1.26.3, systemd, ufw |
+| Erişim adresi | http://34.116.186.148 (geçici dış IP; VM durdurulursa değişir) |
+| Kod sürümü | `4d0d612` (main + Debian uyarlaması) |
+| Çapraz test (smoke_test.py) | 9/9 (20 Aralık 2026) |
+| İlk kurulum süresi | Panelde VM oluşturma [ dk ] + kurulum betiği 28 sn |
+| Yeni sürüm yayınlama süresi | 12 sn (`gonder.sh` tekrar çalıştırılır) |
 
 Kurulum betiği sürümleri ve kaynak bilgilerini VM'de `/opt/sure/kurulum-bilgisi.txt` dosyasına yazar; tabloyu oradan doldurun.
 
@@ -88,7 +88,21 @@ python3 scripts/smoke_test.py http://VM_IP
 ```
 Çıktıdaki tabloyu aşağıya yapıştırın. Kişi 1 aynı komutu iki adresle birlikte çalıştırır.
 
-[ smoke_test.py çıktısı ]
+### http://34.116.186.148  (9/9 başarılı, 2026-12-20 19:01)
+
+| İstek | Beklenen | Gelen | Süre | Sonuç | Yanıt |
+|---|---|---|---|---|---|
+| `/health` | 200 | 200 | 178 ms | ✅ | `{"environment":"IaaS","python":"3.13.5","status":"ok","time":"2026-12-` |
+| `/api/convert?minutes=0` | 200 | 200 | 176 ms | ✅ | `{"hours":0,"input":0,"minutes":0,"text":"0 saat 0 dakika"}` |
+| `/api/convert?minutes=59` | 200 | 200 | 198 ms | ✅ | `{"hours":0,"input":59,"minutes":59,"text":"0 saat 59 dakika"}` |
+| `/api/convert?minutes=60` | 200 | 200 | 180 ms | ✅ | `{"hours":1,"input":60,"minutes":0,"text":"1 saat 0 dakika"}` |
+| `/api/convert?minutes=90` | 200 | 200 | 176 ms | ✅ | `{"hours":1,"input":90,"minutes":30,"text":"1 saat 30 dakika"}` |
+| `/api/convert?minutes=1440` | 200 | 200 | 177 ms | ✅ | `{"hours":24,"input":1440,"minutes":0,"text":"24 saat 0 dakika"}` |
+| `/api/convert?minutes=-10` | 400 | 400 | 246 ms | ✅ | `{"error":"Dakika negatif olamaz."}` |
+| `/api/convert?minutes=abc` | 400 | 400 | 183 ms | ✅ | `{"error":"'abc' geçerli bir tam sayı değil. Örnek: 90"}` |
+| `/?minutes=90` | 200 | 200 | 208 ms | ✅ | `HTML: 1 saat 30 dakika` |
+
+VM yeniden başlatıldıktan sonra servis ve Nginx kendiliğinden açıldı, `/health` 200 döndü; günlükte hata yok.
 
 Kaydedilecek ekran görüntüleri: ana sayfada 90 dakika sonucu, `/health` yanıtı (`"environment": "IaaS"`), `systemctl status sure`, `kurulum-bilgisi.txt`.
 

@@ -5,13 +5,13 @@
 ## Ortamlar
 | | IaaS (Kişi 2) | PaaS (Kişi 3) |
 |---|---|---|
-| Sağlayıcı / hizmet | [ ör. AWS EC2 / Azure VM ] | [ ör. Render Web Service / Azure App Service ] |
-| Bölge | [ ] | [ ] |
-| Kaynak | [ ör. 1 vCPU, 1 GB RAM, 20 GB disk, Ubuntu 24.04 ] | [ ör. Free/Starter plan, 512 MB RAM ] |
-| Erişim adresi | [ http://... ] | [ https://... ] |
+| Sağlayıcı / hizmet | Google Cloud Compute Engine | [ ör. Render Web Service / Azure App Service ] |
+| Bölge | europe-central2-a (Varşova) | [ ] |
+| Kaynak | e2-medium: 2 vCPU, 4 GB RAM, 10 GB disk, Debian 13 | [ ör. Free/Starter plan, 512 MB RAM ] |
+| Erişim adresi | http://34.116.186.148 | [ https://... ] |
 | Kod sürümü | v1.0 | v1.0 |
-| Python | [ ] | [ ] |
-| Çapraz test (smoke_test.py) | [ 9/9 ] | [ 9/9 ] |
+| Python | 3.13.5 | [ ] |
+| Çapraz test (smoke_test.py) | 9/9 | [ 9/9 ] |
 
 ## Sorumluluk paylaşımı: kim ne yaptı?
 | Katman | IaaS | PaaS |
@@ -24,7 +24,7 @@
 | Bağımlılık kurulumu | **Ekip** (`pip install -r requirements.txt`) | Platform otomatik (build komutu) |
 | WSGI sunucusu ve süreklilik | **Ekip** (Gunicorn + systemd servisi) | Ekip yalnızca başlangıç komutunu yazar |
 | HTTPS sertifikası | **Ekip** (Nginx + Let's Encrypt, isteğe bağlı) | Sağlayıcı (otomatik) |
-| Yeni sürüm yayınlama | **Ekip** (SSH → `git pull` → servis yeniden başlat) | `git push` ile otomatik dağıtım |
+| Yeni sürüm yayınlama | **Ekip** (`gonder.sh`: SSH ile kopyala → bağımlılıklar → servis yeniden başlat) | `git push` ile otomatik dağıtım |
 | Günlük kayıtları (log) | **Ekip** (`journalctl -u servis`) | Panelde hazır |
 | Ölçekleme | Ekip (VM büyüt / yeni VM) | Panelden plan / örnek sayısı |
 | Uygulama kodu | **Ekip** | **Ekip** |
@@ -32,12 +32,12 @@
 ## Kurulum, dağıtım ve bakım
 | Ölçüt | IaaS | PaaS |
 |---|---|---|
-| İlk kurulum süresi | [ ör. ~90 dk ] | [ ör. ~20 dk ] |
-| Kurulum adımı sayısı | [ ör. 12 komut + panel ayarı ] | [ ör. depo bağla + 2 ayar ] |
-| Yeni sürüm yayınlama | [ ör. ~3 dk, elle ] | [ ör. ~2 dk, otomatik ] |
+| İlk kurulum süresi | Panelde VM [ dk ] + kurulum betiği 28 sn | [ ör. ~20 dk ] |
+| Kurulum adımı sayısı | Panel (VM, disk, güvenlik duvarı, SSH anahtarı) + 1 komut (betik 7 adım) | [ ör. depo bağla + 2 ayar ] |
+| Yeni sürüm yayınlama | 12 sn, elle tek komut | [ ör. ~2 dk, otomatik ] |
 | Kontrol / esneklik | Yüksek: her şey ayarlanabilir | Sınırlı: platformun sunduğu kadar |
 | Bakım yükü | Yüksek: OS yaması, güvenlik, servis | Düşük: platform üstleniyor |
-| Maliyet | [ ör. saatlik VM ücreti, ücretsiz kota ] | [ ör. ücretsiz plan, uyku modu ] |
+| Maliyet | Saatlik VM + disk ücreti (e2-medium ücretsiz kotaya girmez) [ panel tahmini ] | [ ör. ücretsiz plan, uyku modu ] |
 | Soğuk başlatma | Yok (VM sürekli açık) | [ ör. ücretsiz planda ilk istek ~30-50 sn ] |
 
 ## Sonuç (sunumda 15:00-18:00 arası)
