@@ -52,8 +52,22 @@ Ek denemeler:
 Ekran görüntüsü: `ekran/yerel_filo.png`
 
 ## 3. IaaS ve PaaS canlı testi
-Henüz yapılmadı. v2.0.0 iki ortama da kurulunca çalıştırın ve çıktıyı buraya yapıştırın:
+IaaS testi yapıldı, PaaS servisi henüz açılmadı. PaaS açılınca çalıştırın ve çıktıyı buraya ekleyin:
 ```bash
 python scripts/smoke_test.py http://34.116.186.148 https://RENDER-ADRESI
 ```
+### http://34.116.186.148  (7/7 başarılı, 2026-12-20 19:52)
+
+| Kontrol | Beklenen | Gelen | Süre | Sonuç |
+|---|---|---|---|---|
+| `GET /health` | 200, ok, 2.0.0 | 200, IaaS, 2.0.0, Python 3.13.5 | 198 ms | ✅ |
+| `GET /` | 200, sayfa açılır | 200, 7490 karakter | 156 ms | ✅ |
+| `GET /api/durum` | 200, 10 araç, 0-100 | 200, 10 araç, koordinatlar 0-100 | 176 ms | ✅ |
+| `POST /api/ariza (araç 99)` | 400 | 400 | 160 ms | ✅ |
+| `POST /api/ariza (rastgele)` | 201 | 201, İHA 10 | 163 ms | ✅ |
+| `POST /api/ariza (aynı araç)` | 409 | 409 | 152 ms | ✅ |
+| `Arıza sonrası alarm` | 12 sn içinde tek alarm | 1 alarm, 10.7 sn, 92.8 °C | 10744 ms | ✅ |
+
+Test öncesi alarm sayısı 1, sonrası 2.
+
 Önceki uygulamanın (v1.0) canlı sonuçları `docs/IAAS.md` ve `docs/PAAS.md` içindedir.

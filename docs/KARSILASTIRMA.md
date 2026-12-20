@@ -12,7 +12,7 @@
 | Kod sürümü | [ v2.0.0 commit ] | [ aynı commit ] |
 | Python | 3.13.5 | 3.12.16 |
 | Veritabanı dosyası | `/var/lib/sure/alarmlar.db` (kalıcı disk) | Uygulama klasöründe `alarmlar.db` (geçici disk) |
-| Çapraz test (smoke_test.py) | [ /7 ] | [ /7 ] |
+| Çapraz test (smoke_test.py) | 7/7 | [ /7 ] |
 
 ## Sorumluluk paylaşımı: kim ne yaptı?
 | Katman | IaaS | PaaS |
