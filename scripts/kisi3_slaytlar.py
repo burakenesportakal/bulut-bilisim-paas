@@ -43,6 +43,15 @@ def text(s, x, y, w, h, lines, size=16, color=NAVY, bold=False, font="Calibri"):
     return tb
 
 
+def pic(s, path, x, y, w):
+    import os
+    if not os.path.exists(path):
+        return text(s, x, y, w, 400000, f"[Ekran görüntüsü: {path}]", 14, GREY)
+    p = s.shapes.add_picture(path, Emu(x), Emu(y), width=Emu(w))
+    p.line.color.rgb = GREY; p.line.width = Pt(0.75)
+    return p
+
+
 def slide(layout, title, notes):
     s = prs.slides.add_slide(L[layout])
     s.placeholders[100].text = title
@@ -76,36 +85,41 @@ s = slide("CONTENT", "Sağlayıcı ve hazır çalışma ortamı",
           "(09:20-10:20) Sağlayıcı olarak Render'ı seçtim: ücretsiz plan, GitHub'dan otomatik dağıtım, HTTPS hazır. "
           "Ücretsiz planda 512 MB RAM ve 0.1 CPU var, 15 dakika trafik yoksa uyuyor. Uygulama veritabanı kullanmadığı için "
           "bu sınırlar yeterli. Çalışma zamanı Python 3.12; sürümü ortam değişkeniyle seçiyoruz, kurulumu platform yapıyor.")
-table(s, 548640, 1463040, 11064240, [
+table(s, 548640, 1463040, 5600000, [
     ["Özellik", "Seçim"],
     ["Sağlayıcı / hizmet", "Render · Web Service"],
     ["Plan ve kaynak", "Free · 512 MB RAM · 0.1 CPU"],
-    ["Çalışma zamanı", "Python 3.12 (.python-version) + Gunicorn"],
-    ["Dağıtım yöntemi", "GitHub deposu · main dalı · otomatik dağıtım"],
+    ["Çalışma zamanı", "Python 3.12 + Gunicorn"],
+    ["Dağıtım yöntemi", "GitHub · main · otomatik"],
     ["Bölge", "Frankfurt"],
-    ["Maliyet / sınır", "0 TL · 15 dk boşta uyku · 750 saat/ay"],
-], [0.32, 0.68], 16)
+    ["Maliyet / sınır", "0 TL · 15 dk boşta uyku"],
+], [0.4, 0.6], 14)
+pic(s, "docs/ekran/paas_ortam.png", 6350000, 1463040, 5300000)
+text(s, 6350000, 4120000, 5300000, 400000, "Render paneli: servis ayarları (gerçek ekran görüntüsü)", 13, GREY)
 text(s, 548640, 5500000, 11064240, 400000, "Disk, işletim sistemi ve ağ ayarı yok: bunları platform yönetiyor.", 16, GREY)
 
 # 3 Uyarlama ve yayımlama
 s = slide("CONTENT", "Uygulamayı uyarlama ve yayımlama",
           "(10:20-11:30) Kod hiç değişmedi, v1.0 aynen kullanıldı. Panelde depoyu bağladım, build komutuna pip install, "
           "start komutuna gunicorn yazdım. Port'u platform $PORT ile veriyor, kodumuz zaten oradan okuyor. "
-          "Create dedikten sonra loglarda build ve yayın adımlarını izledim; yaklaşık 47 saniyede adres hazırdı (Render panelindeki Deploys geçmişinde Blueprint dağıtımı 46,7 sn).")
+          "Create dedikten sonra loglarda build ve yayın adımlarını izledim; yaklaşık 47 saniyede adres hazırdı (Render panelindeki Deploys geçmişinde Blueprint dağıtımı 46,7 sn). "
+          "Sağ alttaki görüntü gerçek dağıtım günlüğü: gunicorn başladı, 'Your service is live'.")
 steps = [("1  Depoyu bağla", "GitHub · main dalı"),
          ("2  Komutları gir", "build: pip install -r requirements.txt"),
          ("3  Ortam değişkeni", "APP_ENV=PaaS · Python 3.12 (.python-version)"),
          ("4  Yayımla", "Platform kurar, başlatır, HTTPS verir")]
 for i, (h, d) in enumerate(steps):
     x = 548640 + i * 2800000
-    box(s, x, 1600000, 2600000, 2300000, TEAL if i % 2 == 0 else NAVY)
-    text(s, x + 200000, 1800000, 2200000, 500000, h, 20, WHITE, True)
-    text(s, x + 200000, 2500000, 2200000, 1200000, d, 15, WHITE)
-box(s, 548640, 4250000, 11064240, 1500000, LIGHT)
-text(s, 800000, 4400000, 10600000, 1300000,
-     ["Start command:  gunicorn app:app --bind 0.0.0.0:$PORT",
-      "Kod değişikliği: yok (aynı v1.0). Eklenen tek dosya: render.yaml (Blueprint: New → Blueprint → Apply).",
-      "Sonraki sürüm: git push → otomatik dağıtım."], 16, NAVY)
+    box(s, x, 1400000, 2600000, 1650000, TEAL if i % 2 == 0 else NAVY)
+    text(s, x + 200000, 1550000, 2200000, 400000, h, 18, WHITE, True)
+    text(s, x + 200000, 2050000, 2200000, 900000, d, 14, WHITE)
+box(s, 548640, 3300000, 5400000, 2600000, LIGHT)
+text(s, 780000, 3450000, 4950000, 2400000,
+     ["Start command:", "gunicorn app:app --bind 0.0.0.0:$PORT", "",
+      "Kod değişikliği: yok (aynı v1.0).",
+      "Eklenen tek dosya: render.yaml (New → Blueprint → Apply).",
+      "Sonraki sürüm: git push → otomatik dağıtım."], 15, NAVY)
+pic(s, "docs/ekran/paas_dagitim.png", 6200000, 3300000, 5400000)
 
 # 4 Canlı demo
 s = slide("CONTENT", "Canlı demo: PaaS adresinde çalışan uygulama",
