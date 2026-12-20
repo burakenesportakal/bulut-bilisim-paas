@@ -1,6 +1,6 @@
 # IaaS dağıtımı (Kişi 2)
 
-Uygulama bir Ubuntu sanal makinesinde Gunicorn + systemd ile çalışır; dışarıya Nginx açılır.
+Uygulama bir Ubuntu ya da Debian sanal makinesinde Gunicorn + systemd ile çalışır; dışarıya Nginx açılır.
 `[ ]` ile işaretli yerler VM açıldıktan sonra gerçek değerlerle doldurulacak.
 
 ```
@@ -32,7 +32,7 @@ Kurulum betiği sürümleri ve kaynak bilgilerini VM'de `/opt/sure/kurulum-bilgi
 - **Sağlayıcı:** Ekibin erişebildiği hesap seçilir. Öğrenci hesabı varsa Azure for Students ya da AWS'nin ücretsiz kullanım koşulları uygundur. Güncel ücretsiz kota ve kredi koşullarını sağlayıcının sayfasından kontrol edin.
 - **Boyut:** Uygulama tek bir hafif Flask süreci; 1 vCPU ve 1 GB RAM yeterli (Azure `B1s`, AWS `t3.micro` / `t2.micro` sınıfı). Gunicorn 2 işçiyle çalışır.
 - **Disk:** İşletim sistemi + Python ortamı yaklaşık 3-4 GB tutar. Sağlayıcının varsayılan sistem diski (10-30 GB) yeterlidir; ayrı bir veri diski gerekmez çünkü veritabanı yok.
-- **İşletim sistemi:** Ubuntu 24.04 LTS (Python 3.12 hazır gelir; depodaki `.python-version` ile aynı).
+- **İşletim sistemi:** Ubuntu 24.04 LTS (Python 3.12) ya da Debian 13 (Python 3.13). Betik ikisinde de denendi.
 - **Bölge:** Türkiye'ye yakın bir Avrupa bölgesi (gecikme düşük).
 
 ## 2. Sanal makineyi oluşturma (Görev 2)
@@ -47,7 +47,7 @@ Panelde yapılacaklar:
    | 80 (HTTP) | Her yer | Uygulama |
    | 443 (HTTPS) | Her yer | Alan adıyla HTTPS kurulursa |
 
-   Azure'da "Network security group", AWS'de "Security group" ayarıdır. 8000 portunu açmayın: Gunicorn yalnızca VM'in içinden erişilebilir.
+   Azure'da "Network security group", AWS'de "Security group", Google Cloud'da "VPC firewall rules" ayarıdır (Google Cloud'un hazır `default-allow-ssh` kuralı 22'yi herkese açar; kaynağı kendi IP'nizle sınırlayın). 8000 portunu açmayın: Gunicorn yalnızca VM'in içinden erişilebilir.
 4. Genel (public) IP adresini not edin. Sunum boyunca adres değişmesin diye mümkünse statik IP seçin.
 
 Ekran görüntüsü: VM özet sayfası (boyut, disk, işletim sistemi, bölge) ve güvenlik kuralları. Abonelik kimliği ve hesap e-postası görünmesin.
@@ -59,7 +59,7 @@ Depo klasöründen tek komut:
 ```bash
 SSH_KEY=~/.ssh/ymh437.pem deploy/iaas/gonder.sh ubuntu@VM_IP
 ```
-Azure'da kullanıcı adı genelde `azureuser`, AWS Ubuntu imajında `ubuntu`'dur. Belirli bir sürümü göndermek için sonuna commit, dal ya da etiket yazın (`... ubuntu@VM_IP main`).
+Azure'da kullanıcı adı genelde `azureuser`, AWS Ubuntu imajında `ubuntu`'dur; Google Cloud'da SSH anahtarını eklerken verdiğiniz kullanıcı adıdır. Belirli bir sürümü göndermek için sonuna commit, dal ya da etiket yazın (`... ubuntu@VM_IP main`).
 
 `gonder.sh` kodu paketleyip VM'e kopyalar ve `deploy/iaas/kurulum.sh`'yi çalıştırır:
 
@@ -107,7 +107,7 @@ Kaydedilecek ekran görüntüleri: ana sayfada 90 dakika sonucu, `/health` yanı
 - **Maliyet:** Sunumdan (21 veya 28 Aralık 2026) sonra VM, disk ve genel IP silinir. Azure'da kaynak grubunu silmek hepsini birden kaldırır. Durdurulan (deallocated) VM için disk ve statik IP ücreti sürebilir.
 
 ## Yerel deneme
-Betikler gerçek VM'den önce Docker'da systemd ve SSH çalışan bir Ubuntu 24.04 kapsayıcısında denendi (20 Aralık 2026):
+Betikler gerçek VM'den önce Docker'da systemd ve SSH çalışan Ubuntu 24.04 ve Debian 13 kapsayıcılarında denendi (20 Aralık 2026); sonuçlar ikisinde de aynı:
 - `gonder.sh` ile sıfırdan kurulum başarılı; çapraz test Nginx üzerinden 9/9.
 - İkinci çalıştırma (güncelleme) sorunsuz; sürüm bilgisi güncellendi.
 - Gunicorn süreci zorla kapatıldığında systemd yeniden başlattı.

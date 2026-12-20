@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Kişi 2 – IaaS: Ubuntu VM üzerinde uygulamayı kurar ya da günceller (Görev 3 ve 4).
+# Kişi 2 – IaaS: Ubuntu ya da Debian VM üzerinde uygulamayı kurar ya da günceller (Görev 3 ve 4).
 #
 # Kullanım (VM üzerinde):
 #   sudo bash kurulum.sh /uygulama/klasoru
@@ -34,7 +34,7 @@ hata() { printf 'HATA: %s\n' "$*" >&2; exit 1; }
 [ -z "$DOMAIN" ] || [ -n "$EMAIL" ] || hata "DOMAIN verildiyse EMAIL de verilmeli."
 
 . /etc/os-release
-[ "${ID:-}" = ubuntu ] || echo "UYARI: Betik Ubuntu için yazıldı, bu sistem: ${PRETTY_NAME:-bilinmiyor}"
+case "${ID:-}" in ubuntu|debian) ;; *) echo "UYARI: Betik Ubuntu ve Debian için yazıldı, bu sistem: ${PRETTY_NAME:-bilinmiyor}" ;; esac
 
 log "1/7 Paketler (Python 3, venv, Nginx)"
 export DEBIAN_FRONTEND=noninteractive
@@ -77,8 +77,10 @@ systemctl restart nginx
 
 if [ "$UFW" = 1 ]; then
   log "Güvenlik duvarı (ufw): yalnızca SSH, HTTP ve HTTPS"
-  ufw allow OpenSSH >/dev/null      # önce SSH: bağlantı kopmasın
-  ufw allow 'Nginx Full' >/dev/null
+  # Port numarasıyla: uygulama profilleri (OpenSSH, Nginx Full) her dağıtımda bulunmayabilir.
+  ufw allow 22/tcp >/dev/null       # önce SSH: bağlantı kopmasın
+  ufw allow 80/tcp >/dev/null
+  ufw allow 443/tcp >/dev/null
   ufw --force enable >/dev/null
   ufw status | sed -n '1,12p'
 fi
