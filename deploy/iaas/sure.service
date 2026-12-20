@@ -14,6 +14,10 @@ WorkingDirectory=/opt/sure/app
 EnvironmentFile=/etc/sure.env
 # Gunicorn'un kontrol soketi yazılabilir tek yerde, /run/sure altında durur (systemd oluşturur).
 RuntimeDirectory=sure
+# Alarm veritabanı (SQLite) kalıcı ve yazılabilir tek yerde: /var/lib/sure (systemd oluşturur, sahibi "sure").
+# Bunlar olmazsa uygulama klasörü salt okunur olduğu için SQLite açılamaz ve uygulama 500 verir.
+StateDirectory=sure
+Environment=DB_PATH=/var/lib/sure/alarmlar.db
 ExecStart=/opt/sure/venv/bin/gunicorn app:app --bind 127.0.0.1:8000 --workers 2 --control-socket /run/sure/gunicorn.ctl --access-logfile - --error-logfile -
 Restart=always
 RestartSec=3

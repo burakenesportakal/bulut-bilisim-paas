@@ -97,7 +97,7 @@ for _ in $(seq 1 20); do
   sleep 1
 done
 echo "/health                 → $(curl -fsS http://127.0.0.1/health)"
-echo "/api/convert?minutes=90 → $(curl -fsS 'http://127.0.0.1/api/convert?minutes=90')"
+echo "/api/durum              → $(curl -fsS http://127.0.0.1/api/durum | python3 -c 'import json, sys; d = json.load(sys.stdin); print(len(d["araclar"]), "araç, ortam", d["ortam"] + ", alarm sayısı", d["alarm_sayisi"])')"
 
 BILGI="$APP_DIR/kurulum-bilgisi.txt"
 {
@@ -111,6 +111,7 @@ BILGI="$APP_DIR/kurulum-bilgisi.txt"
   echo "vCPU           : $(nproc)"
   echo "Bellek         : $(free -h | awk '/^Mem:/ {print $2}')"
   echo "Sistem diski   : $(df -h / | awk 'NR==2 {print $2" toplam, "$3" dolu, "$4" boş"}')"
+  echo "Veritabanı     : /var/lib/sure/alarmlar.db (SQLite, kalıcı disk)"
   echo "Servis         : $(systemctl is-active sure) / Nginx: $(systemctl is-active nginx)"
 } > "$BILGI"
 log "Kurulum tamam. Sunum ve karşılaştırma için bilgiler ($BILGI):"
