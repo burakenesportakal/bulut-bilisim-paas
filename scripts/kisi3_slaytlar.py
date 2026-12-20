@@ -67,13 +67,13 @@ def table(s, x, y, w, rows, widths, size=13):
 
 # 1 Bölüm başlığı
 s = slide("DARK", "PaaS: yönetilen platform üzerinde yayın",
-          "(09:00-09:30) Ben [Kişi 3]. Aynı uygulamayı şimdi Render adlı bir PaaS hizmetine yayımladım. "
+          "(09:00-09:20) Ben [Kişi 3]. Aynı uygulamayı şimdi Render adlı bir PaaS hizmetine yayımladım. "
           "Burada sunucu, işletim sistemi veya servis yönetmedim; yalnızca kodu ve iki komutu verdim.")
 s.placeholders[101].text = "Kişi 3 · Render Web Service · Python 3.12 · Gunicorn"
 
 # 2 Sağlayıcı ve hazır ortam
 s = slide("CONTENT", "Sağlayıcı ve hazır çalışma ortamı",
-          "(09:30-11:00) Sağlayıcı olarak Render'ı seçtim: ücretsiz plan, GitHub'dan otomatik dağıtım, HTTPS hazır. "
+          "(09:20-10:20) Sağlayıcı olarak Render'ı seçtim: ücretsiz plan, GitHub'dan otomatik dağıtım, HTTPS hazır. "
           "Ücretsiz planda 512 MB RAM ve 0.1 CPU var, 15 dakika trafik yoksa uyuyor. Uygulama veritabanı kullanmadığı için "
           "bu sınırlar yeterli. Çalışma zamanı Python 3.12; sürümü ortam değişkeniyle seçiyoruz, kurulumu platform yapıyor.")
 table(s, 548640, 1463040, 11064240, [
@@ -89,7 +89,7 @@ text(s, 548640, 5500000, 11064240, 400000, "Disk, işletim sistemi ve ağ ayarı
 
 # 3 Uyarlama ve yayımlama
 s = slide("CONTENT", "Uygulamayı uyarlama ve yayımlama",
-          "(11:00-12:30) Kod hiç değişmedi, v1.0 aynen kullanıldı. Panelde depoyu bağladım, build komutuna pip install, "
+          "(10:20-11:30) Kod hiç değişmedi, v1.0 aynen kullanıldı. Panelde depoyu bağladım, build komutuna pip install, "
           "start komutuna gunicorn yazdım. Port'u platform $PORT ile veriyor, kodumuz zaten oradan okuyor. "
           "Create dedikten sonra loglarda build ve yayın adımlarını izledim; yaklaşık [X] dakikada adres hazırdı.")
 steps = [("1  Depoyu bağla", "GitHub · main dalı"),
@@ -109,7 +109,7 @@ text(s, 800000, 4400000, 10600000, 1300000,
 
 # 4 Canlı demo
 s = slide("CONTENT", "Canlı demo: PaaS adresinde çalışan uygulama",
-          "(12:30-14:00) Adresi açıyorum. 90 yazıp hesapla: 1 saat 30 dakika. Şimdi /api/convert?minutes=90 ve /health. "
+          "(11:30-12:40) Adresi açıyorum. 90 yazıp hesapla: 1 saat 30 dakika. Şimdi /api/convert?minutes=90 ve /health. "
           "Health yanıtında environment alanı PaaS görünüyor. Negatif girişte anlaşılır hata dönüyor. "
           "Yedek olarak ekran görüntüleri hazır (docs/ekran/paas_*.png).")
 box(s, 548640, 1463040, 5300000, 4300000, NAVY)
@@ -131,9 +131,35 @@ else:
     text(s, 6400000, 3300000, 5000000, 800000,
          "[Ekran görüntüsü: docs/ekran/paas_90dk.png]", 16, GREY)
 
-# 5 Karşılaştırma girdisi
+# 5 Otomatik dağıtım ve hazır özellikler
+s = slide("CONTENT", "Platformun bizim yerimize yaptıkları",
+          "(12:40-14:10) Burada canlı gösteriyorum: depoya küçük bir değişiklik push ediyorum. Render bunu görüyor ve kendiliğinden "
+          "yeni dağıtım başlatıyor; SSH, git pull, restart yok. Panelde Logs, Metrics, Deploys ve Environment hazır geliyor. "
+          "Bir de gerçek bulgu: ücretsiz planda 15 dakika boşta kalınca servis uyuyor, ilk istek yaklaşık bir dakika sürüyor. "
+          "Kurulumu toplam yaklaşık [X] dakikada, [Y] adımda bitirdik.")
+box(s, 548640, 1463040, 5300000, 4300000, NAVY)
+text(s, 800000, 1650000, 4800000, 400000, "Canlı: git push → otomatik dağıtım", 18, RGBColor.from_string("8FB8B5"), True)
+text(s, 800000, 2250000, 4800000, 3300000,
+     ["1  Depoya küçük bir commit push et",
+      "2  Render: Events → yeni dağıtım başlar",
+      "3  Logs: build → start → live",
+      "4  Aynı adres yeni sürümü sunar",
+      "",
+      "IaaS'ta karşılığı: SSH → git pull →",
+      "systemctl restart"], 16, WHITE)
+feats = [("Logs", "Günlükler panelde hazır"), ("Metrics", "CPU / bellek grafiği"),
+         ("Deploys", "Geçmiş ve geri alma"), ("Environment", "APP_ENV değişkeni"),
+         ("Health check", "/health'i platform izler"), ("Uyku modu", "Free: 15 dk boşta → ~1 dk uyanma")]
+for i, (h, d) in enumerate(feats):
+    x = 6126480 + (i % 2) * 2800000
+    y = 1463040 + (i // 2) * 1450000
+    box(s, x, y, 2680000, 1330000, LIGHT)
+    text(s, x + 180000, y + 150000, 2350000, 400000, h, 18, TEAL, True)
+    text(s, x + 180000, y + 650000, 2350000, 600000, d, 14, NAVY)
+
+# 6 Karşılaştırma girdisi
 s = slide("CONTENT", "IaaS'ta elle kurduğumuz, PaaS'ta platform sağladı",
-          "(14:00-15:00) Bu tablo karşılaştırmanın özeti. IaaS'ta VM, Python, Gunicorn, systemd ve HTTPS'i biz kurduk; "
+          "(14:10-15:00) Bu tablo karşılaştırmanın özeti. IaaS'ta VM, Python, Gunicorn, systemd ve HTTPS'i biz kurduk; "
           "PaaS'ta bunların çoğunu platform üstlendi. Biz kodu ve başlangıç komutunu verdik. Karşılığında işletim "
           "sistemine erişim yok ve ücretsiz planda uyku modu var. Sözü [Kişi 1]e bırakıyorum.")
 table(s, 548640, 1417320, 11064240, [

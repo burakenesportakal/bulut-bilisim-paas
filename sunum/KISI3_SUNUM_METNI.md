@@ -3,13 +3,16 @@ Konuşma metni her slaydın notlarında da var (PowerPoint → Notlar). `[ ]` ye
 
 | Süre | Slayt | Ne yapılır |
 |---|---|---|
-| 09:00-09:30 | 1 PaaS başlık | Kendini tanıt; "sunucu yönetmedik, kodu ve iki komutu verdik" |
-| 09:30-11:00 | 2 Sağlayıcı ve hazır ortam | Render, Free plan, Python 3.12 + Gunicorn, sınırlar (uyku modu), neden bu sağlayıcı |
-| 11:00-12:30 | 3 Uyarlama ve yayımlama | Kod değişmedi; build/start komutu, `$PORT`, `APP_ENV=PaaS`; panelde dağıtım loglarını göster |
-| 12:30-14:00 | 4 Canlı demo | Adresi aç → 90 → "1 saat 30 dakika"; `/api/convert?minutes=90`; `/health` (`environment: PaaS`); `-10` hatası |
-| 14:00-15:00 | 5 IaaS karşılaştırma girdisi | Tabloyu oku, sözü Kişi 1'e ver |
+| 09:00-09:20 | 1 PaaS başlık | Kendini tanıt; "sunucu yönetmedik, kodu ve iki komutu verdik" |
+| 09:20-10:20 | 2 Sağlayıcı ve hazır ortam | Render, Free plan, Python 3.12 + Gunicorn, sınırlar, neden bu sağlayıcı |
+| 10:20-11:30 | 3 Uyarlama ve yayımlama | Kod değişmedi; build/start komutu, `$PORT`, `APP_ENV=PaaS`; Logs'ta dağıtımı göster |
+| 11:30-12:40 | 4 Canlı demo | Adres → 90 → "1 saat 30 dakika"; `/api/convert?minutes=90`; `/health` (`environment: PaaS`); `-10` hatası |
+| 12:40-14:10 | 5 Platformun yaptıkları | **Canlı otomatik dağıtım:** küçük commit push → Render Events'te yeni dağıtım → Logs → live. Sonra Logs / Metrics / Deploys / Environment sekmelerini göster; uyku modunu söyle; kendi kurulum süreni ver |
+| 14:10-15:00 | 6 IaaS karşılaştırma girdisi | Tabloyu oku, sözü Kişi 1'e ver |
 
 ## Demo öncesi
+- **Otomatik dağıtım demosu için** hazırla: depoda tek satırlık değişiklik (ör. README'ye bir satır) ve `git push`. Dağıtım 2-4 dk sürer, o yüzden sunumdan önce bir kez dene; zaman yetmezse Render'da **Deploys** geçmişini ve önceki bir otomatik dağıtımı göster.
+- Kurulum süren ve adım sayın: slayt 5 notundaki `[X]` ve `[Y]` yerine yaz.
 - Oturumdan ~2 dk önce adresi aç (ücretsiz plan uyku modundan ~1 dk'da uyanır).
 - Sekmeler hazır: ana sayfa, `/api/convert?minutes=90`, `/health`, Render paneli (Logs).
 - Yedek: `docs/ekran/paas_*.png` dosyalarını slayt 4'ün sağ kutusuna koy.
