@@ -122,8 +122,14 @@ text(s, 800000, 3100000, 4800000, 2400000,
       "/health  → status: ok, environment: PaaS",
       "/api/convert?minutes=-10  → 400 hata"], 14, WHITE, font="Consolas")
 box(s, 6126480, 1463040, 5486400, 4300000, WHITE, GREY)
-text(s, 6400000, 3300000, 5000000, 800000,
-     "[Ekran görüntüsü: docs/ekran/paas_90dk.png]", 16, GREY)
+import os
+from PIL import Image
+if os.path.exists("docs/ekran/paas_90dk.png"):
+    Image.open("docs/ekran/paas_90dk.png").crop((230, 150, 870, 550)).save("docs/ekran/_paas_90dk_kirpik.png")
+    s.shapes.add_picture("docs/ekran/_paas_90dk_kirpik.png", Emu(6200000), Emu(1700000), width=Emu(5300000))
+else:
+    text(s, 6400000, 3300000, 5000000, 800000,
+         "[Ekran görüntüsü: docs/ekran/paas_90dk.png]", 16, GREY)
 
 # 5 Karşılaştırma girdisi
 s = slide("CONTENT", "IaaS'ta elle kurduğumuz, PaaS'ta platform sağladı",

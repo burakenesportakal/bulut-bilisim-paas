@@ -51,9 +51,9 @@ python scripts/smoke_test.py https://calisma-suresi-paas.onrender.com
 ### Alınacak ekran görüntüleri (`docs/ekran/` altına koyun; gizli bilgi olmasın)
 - [ ] `paas_ortam.png`: servis ayarları (plan, runtime, bölge, build/start komutu)
 - [ ] `paas_dagitim.png`: Events / Logs sayfasında başarılı dağıtım
-- [ ] `paas_90dk.png`: PaaS adresinde 90 dk sonucu
-- [ ] `paas_health.png`: `/health` yanıtı (`environment: PaaS`)
-- [ ] `paas_hata.png`: negatif girişte hata
+- [x] `paas_90dk.png`: PaaS adresinde 90 dk sonucu
+- [x] `paas_health.png`: `/health` yanıtı (`environment: PaaS`)
+- [x] `paas_hata.png`: negatif girişte hata
 
 **Canlı adres:** https://calisma-suresi-paas.onrender.com · Render'daki Python: 3.12.16 · `/health` → `environment: PaaS` · yanıt süreleri ~85 ms (sıcak) .
 
