@@ -12,7 +12,7 @@ Konuşma metni her slaydın notlarında da var (PowerPoint → Notlar). `[ ]` ye
 
 ## Demo öncesi
 - **Otomatik dağıtım demosu için** hazırla: depoda tek satırlık değişiklik (ör. README'ye bir satır) ve `git push`. Dağıtım 2-4 dk sürer, o yüzden sunumdan önce bir kez dene; zaman yetmezse Render'da **Deploys** geçmişini ve önceki bir otomatik dağıtımı göster.
-- Kurulum süren ve adım sayın: slayt 5 notundaki `[X]` ve `[Y]` yerine yaz.
+- Panelden doğrulanan süreler (Deploys sekmesi): ilk dağıtım 46,7 sn; otomatik dağıtımlar 40,2 sn ve 29 sn. Render uyku modu uyarısı: 50 sn veya daha fazla gecikme.
 - Oturumdan ~2 dk önce adresi aç (ücretsiz plan uyku modundan ~1 dk'da uyanır).
 - Sekmeler hazır: ana sayfa, `/api/convert?minutes=90`, `/health`, Render paneli (Logs).
 - Yedek: `docs/ekran/paas_*.png` dosyalarını slayt 4'ün sağ kutusuna koy.

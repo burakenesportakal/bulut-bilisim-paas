@@ -91,7 +91,7 @@ text(s, 548640, 5500000, 11064240, 400000, "Disk, işletim sistemi ve ağ ayarı
 s = slide("CONTENT", "Uygulamayı uyarlama ve yayımlama",
           "(10:20-11:30) Kod hiç değişmedi, v1.0 aynen kullanıldı. Panelde depoyu bağladım, build komutuna pip install, "
           "start komutuna gunicorn yazdım. Port'u platform $PORT ile veriyor, kodumuz zaten oradan okuyor. "
-          "Create dedikten sonra loglarda build ve yayın adımlarını izledim; yaklaşık [X] dakikada adres hazırdı.")
+          "Create dedikten sonra loglarda build ve yayın adımlarını izledim; yaklaşık 47 saniyede adres hazırdı (Render panelindeki Deploys geçmişinde Blueprint dağıtımı 46,7 sn).")
 steps = [("1  Depoyu bağla", "GitHub · main dalı"),
          ("2  Komutları gir", "build: pip install -r requirements.txt"),
          ("3  Ortam değişkeni", "APP_ENV=PaaS · Python 3.12 (.python-version)"),
@@ -135,8 +135,8 @@ else:
 s = slide("CONTENT", "Platformun bizim yerimize yaptıkları",
           "(12:40-14:10) Burada canlı gösteriyorum: depoya küçük bir değişiklik push ediyorum. Render bunu görüyor ve kendiliğinden "
           "yeni dağıtım başlatıyor; SSH, git pull, restart yok. Panelde Logs, Metrics, Deploys ve Environment hazır geliyor. "
-          "Bir de gerçek bulgu: ücretsiz planda 15 dakika boşta kalınca servis uyuyor, ilk istek yaklaşık bir dakika sürüyor. "
-          "Kurulumu toplam yaklaşık [X] dakikada, [Y] adımda bitirdik.")
+          "Bir de gerçek bulgu: ücretsiz planda 15 dakika boşta kalınca servis uyuyor; Render uyarısına göre ilk istek 50 saniye veya daha fazla gecikebiliyor. "
+          "Panelde Deploys sekmesinde görülüyor: ilk dağıtım 46,7 saniye, push ile kendiliğinden başlayan sonrakiler 29 ve 40 saniye sürdü.")
 box(s, 548640, 1463040, 5300000, 4300000, NAVY)
 text(s, 800000, 1650000, 4800000, 400000, "Canlı: git push → otomatik dağıtım", 18, RGBColor.from_string("8FB8B5"), True)
 text(s, 800000, 2250000, 4800000, 3300000,
@@ -149,7 +149,7 @@ text(s, 800000, 2250000, 4800000, 3300000,
       "systemctl restart"], 16, WHITE)
 feats = [("Logs", "Günlükler panelde hazır"), ("Metrics", "CPU / bellek grafiği"),
          ("Deploys", "Geçmiş ve geri alma"), ("Environment", "APP_ENV değişkeni"),
-         ("Health check", "/health'i platform izler"), ("Uyku modu", "Free: 15 dk boşta → ~1 dk uyanma")]
+         ("Health check", "/health'i platform izler"), ("Uyku modu", "Free: 15 dk boşta → ilk istek 50+ sn")]
 for i, (h, d) in enumerate(feats):
     x = 6126480 + (i % 2) * 2800000
     y = 1463040 + (i // 2) * 1450000

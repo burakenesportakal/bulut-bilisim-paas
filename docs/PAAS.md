@@ -7,7 +7,7 @@
 |---|---|
 | Neden Render | Ücretsiz plan, Git deposundan otomatik dağıtım, Python desteği, HTTPS otomatik, kart gerektirmeden başlanabilir (panelde teyit edin) |
 | Plan | Free web service (512 MB RAM, 0.1 CPU) |
-| Sınırlar | 15 dk trafik yoksa uyur, ilk istek ~1 dk sürer; aylık 750 ücretsiz örnek saati; yerel disk kalıcı değil |
+| Sınırlar | 15 dk trafik yoksa uyur, ilk istek 50 sn veya daha fazla sürebilir; aylık 750 ücretsiz örnek saati; yerel disk kalıcı değil |
 | Maliyet | 0 TL (uygulama veritabanı kullanmıyor, kalıcı disk gerekmiyor) |
 | Alternatif | Azure App Service (F1 ücretsiz plan, Azure hesabı gerekir) |
 | Bölge | Frankfurt (render.yaml) |
@@ -36,7 +36,7 @@ Uygulama kodu (`app.py`) v1.0 ile aynı. Eklenenler yalnızca dağıtım ayarı:
 ```powershell
 python scripts/smoke_test.py https://calisma-suresi-paas.onrender.com
 ```
-İlk istek uyku modundan uyanırken ~1 dk sürebilir; testten önce adresi tarayıcıda bir kez açın.
+İlk istek uyku modundan uyanırken 50+ sn sürebilir; testten önce adresi tarayıcıda bir kez açın.
 
 | İstek | Beklenen | Sonuç |
 |---|---|---|
@@ -56,6 +56,8 @@ python scripts/smoke_test.py https://calisma-suresi-paas.onrender.com
 - [x] `paas_hata.png`: negatif girişte hata
 
 **Canlı adres:** https://calisma-suresi-paas.onrender.com · Render'daki Python: 3.12.16 · `/health` → `environment: PaaS` · yanıt süreleri ~85 ms (sıcak) .
+
+**Render Deploys geçmişi (panelden):** Blueprint dağıtımı 46,7 sn; push ile otomatik tetiklenen dağıtımlar 40,2 sn ve 29 sn. Kaynak: `burakenesportakal/bulut-bilisim-paas`, Auto-Deploy: On Commit.
 
 ## 5. IaaS ile fark (Görev 5)
 Sunumda "elle kurduğumuz X, PaaS'ta nasıl sağlandı" cümlesi için:
