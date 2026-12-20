@@ -8,8 +8,10 @@ Kişi 2 dosyası verilmezse yerine işaretli bir yer tutucu slayt konur.
 Ekip adlarını aşağıdaki EKIP listesinde doldurun.
 """
 import copy
+import io
 import sys
 from pptx import Presentation
+from pptx.opc.constants import RELATIONSHIP_TYPE as RT
 from pptx.util import Pt
 
 EKIP = ["[Kişi 1 adı]", "[Kişi 2 adı]", "[Kişi 3 adı]"]
@@ -33,6 +35,11 @@ def copy_slide(src, dst):
                     rel = src.part.rels[rid]
                     if rel.is_external:
                         node.set(attr, new.part.relate_to(rel.target_ref, rel.reltype, is_external=True))
+                    elif rel.reltype == RT.IMAGE:
+                        # Dosyalarda aynı adlı görseller var (image1.png); yeniden adlandırılmazsa
+                        # PowerPoint birleşik dosyayı açamaz.
+                        _, yeni = new.part.get_or_add_image_part(io.BytesIO(rel.target_part.blob))
+                        node.set(attr, yeni)
                     else:
                         node.set(attr, new.part.relate_to(rel.target_part, rel.reltype))
         new.shapes._spTree.append(el)
